@@ -156,7 +156,7 @@
             <div class="bg-white rounded-2xl p-3 sm:p-5 shadow-sm border border-slate-200 overflow-x-auto table-scroll">
                 <div class="min-w-[920px]">
                     <!-- Group Labels (1A - 8A) -->
-                    <div class="grid grid-cols-18 gap-1 mb-1.5 text-center text-[11px] font-bold text-slate-500" style="display: grid; grid-template-columns: repeat(18, minmax(46px, 1fr));">
+                    <div class="grid grid-cols-18 gap-1 mb-1.5 text-center text-[11px] font-bold text-slate-500" style="display: grid; grid-template-columns: repeat(18, minmax(52px, 1fr));">
                         <div>1<br><span class="text-indigo-600">1A</span></div>
                         <div>2<br><span class="text-indigo-600">2A</span></div>
                         <div>3<br>3B</div>
@@ -244,7 +244,7 @@
                                 <span id="fc-front-cat" class="text-xs font-bold px-3 py-1 rounded-full bg-white/80 shadow-sm">非金屬</span>
                             </div>
                             <div class="text-center my-auto">
-                                <div id="fc-front-main" class="text-7xl sm:text-8xl font-black tracking-tight">H</div>
+                                <div id="fc-front-main" class="text-6xl sm:text-7xl font-black tracking-tight">H</div>
                                 <div id="fc-front-sub" class="text-sm sm:text-base font-medium opacity-75 mt-2">Hydrogen</div>
                             </div>
                             <div class="text-center text-xs font-semibold opacity-60 flex items-center justify-center gap-1.5">
@@ -255,9 +255,10 @@
                         <!-- Back Face -->
                         <div id="fc-back" class="absolute inset-0 backface-hidden rotate-y-180 rounded-3xl p-6 sm:p-8 flex flex-col justify-between bg-slate-900 text-white border-2 border-slate-700">
                             <div class="flex justify-between items-center border-b border-slate-700 pb-3">
-                                <div>
+                                <div class="flex items-baseline flex-wrap gap-1.5">
                                     <span id="fc-back-title" class="text-3xl sm:text-4xl font-black text-amber-400">氫</span>
-                                    <span id="fc-back-symbol" class="text-xl font-bold text-slate-300 ml-2">(H)</span>
+                                    <span id="fc-back-zhuyin" class="text-sm sm:text-base font-bold text-amber-200">ㄑㄧㄥ</span>
+                                    <span id="fc-back-symbol" class="text-lg font-bold text-slate-300">(H)</span>
                                 </div>
                                 <div class="text-right">
                                     <div id="fc-back-num" class="text-sm font-bold text-slate-400">原子序 1</div>
@@ -367,6 +368,7 @@
                 <!-- Prompt Box -->
                 <div class="py-4">
                     <div id="quiz-prompt" class="text-6xl sm:text-7xl font-black text-slate-800 tracking-tight">H</div>
+                    <div id="quiz-zhuyin-hint" class="text-base font-bold text-indigo-600 mt-1 hidden"></div>
                     <div id="quiz-subprompt" class="text-sm text-slate-400 mt-2">1A 族 • 非金屬</div>
                 </div>
 
@@ -495,8 +497,9 @@
                         <span id="modal-symbol" class="text-3xl sm:text-4xl font-black text-slate-900 leading-none">H</span>
                     </div>
                     <div>
-                        <div class="flex items-center gap-2">
+                        <div class="flex items-center gap-2 flex-wrap">
                             <h3 id="modal-zh-name" class="text-3xl sm:text-4xl font-black tracking-tight">氫</h3>
+                            <span id="modal-zhuyin" class="text-base sm:text-lg font-bold px-2.5 py-0.5 rounded-lg bg-black/10">ㄑㄧㄥ</span>
                             <span id="modal-category-badge" class="text-xs font-bold px-2.5 py-1 rounded-full bg-white/80 shadow-sm">非金屬</span>
                         </div>
                         <p id="modal-en-name" class="text-sm sm:text-base font-semibold opacity-80 mt-0.5">Hydrogen • 原子量 1.008</p>
@@ -723,134 +726,134 @@
         };
 
         /**
-         * Complete 118 Elements Database (Taiwan Traditional Chinese Standard)
-         * Fields: n (atomic number), s (symbol), zh (Traditional Chinese name), en (English name),
+         * Complete 118 Elements Database (Taiwan Traditional Chinese Standard + Zhuyin 台灣標準注音)
+         * Fields: n (atomic number), s (symbol), zh (Traditional Chinese name), zy (Zhuyin 注音), en (English name),
          *         m (atomic mass), c (category), g (IUPAC group 1-18), ga (CAS group e.g. 1A-8A),
          *         p (period 1-7), row (grid row), col (grid col), state (常溫狀態), uses (用途), fact (特性/小百科)
          */
         const ELEMENTS = [
-            { n:1, s:"H", zh:"氫", en:"Hydrogen", m:"1.008", c:"nonmetal", g:1, ga:"1A", p:1, row:1, col:1, state:"氣態", uses:"火箭燃料、製造氨氣與肥料、氫燃料電池潔淨能源。", fact:"宇宙中最豐富的元素，也是最輕的氣體，放電時會發出紫紅色光芒。" },
-            { n:2, s:"He", zh:"氦", en:"Helium", m:"4.0026", c:"noble", g:18, ga:"8A", p:1, row:1, col:18, state:"氣態", uses:"安全氣球與飛船填充氣體、核磁共振(MRI)超導磁鐵冷卻劑。", fact:"沸點最低的元素（-268.9°C），極度穩定且不可燃，比空氣輕。" },
-            { n:3, s:"Li", zh:"鋰", en:"Lithium", m:"6.94", c:"alkali", g:1, ga:"1A", p:2, row:2, col:1, state:"固態", uses:"手機與電動車鋰離子電池、航太輕量化合金、精神科穩定藥物。", fact:"密度最小的金屬，質地柔軟可用小刀切割，能浮在油面上。" },
-            { n:4, s:"Be", zh:"鈹", en:"Beryllium", m:"9.0122", c:"alkaline", g:2, ga:"2A", p:2, row:2, col:2, state:"固態", uses:"航太精密儀器、X光機視窗材料、高強度銅鈹合金彈簧。", fact:"熔點高且極輕，但粉塵具有劇毒，祖母綠寶石中就含有鈹元素。" },
-            { n:5, s:"B", zh:"硼", en:"Boron", m:"10.81", c:"metalloid", g:13, ga:"3A", p:2, row:2, col:13, state:"固態", uses:"耐熱玻璃（如實驗室燒杯）、清潔劑硼砂、農作物微量肥料。", fact:"硬度和鑽石相近的類金屬，也是核反應爐中用來吸收中子的控制棒材料。" },
-            { n:6, s:"C", zh:"碳", en:"Carbon", m:"12.011", c:"nonmetal", g:14, ga:"4A", p:2, row:2, col:14, state:"固態", uses:"所有有機生命基礎、鑽石珠寶、石墨鉛筆芯、碳纖維複合材料。", fact:"擁有許多同素異形體，從最硬的鑽石到能導電的石墨烯都是純碳構成。" },
-            { n:7, s:"N", zh:"氮", en:"Nitrogen", m:"14.007", c:"nonmetal", g:15, ga:"5A", p:2, row:2, col:15, state:"氣態", uses:"食品包裝填充保鮮氣體、液態氮急速冷凍、製造氮肥與炸藥。", fact:"佔地球大氣體積約 78%，是蛋白質與 DNA 不可或缺的核心元素。" },
-            { n:8, s:"O", zh:"氧", en:"Oxygen", m:"15.999", c:"nonmetal", g:16, ga:"6A", p:2, row:2, col:16, state:"氣態", uses:"生物呼吸維生、醫療急救供氧、煉鋼助燃、火箭液態氧推進劑。", fact:"地殼中含量最多的元素（約46%），液態氧呈現迷人的淡藍色且具順磁性。" },
-            { n:9, s:"F", zh:"氟", en:"Fluorine", m:"18.998", c:"halogen", g:17, ga:"7A", p:2, row:2, col:17, state:"氣態", uses:"含氟牙膏預防蛀牙、鐵氟龍不沾鍋塗層、冷媒與半導體蝕刻氣體。", fact:"化學性質最活潑的非金屬元素，電負度最高，幾乎能與所有元素反應。" },
-            { n:10, s:"Ne", zh:"氖", en:"Neon", m:"20.180", c:"noble", g:18, ga:"8A", p:2, row:2, col:18, state:"氣態", uses:"五光十色的霓虹燈招牌、高壓指示燈、雷射與低溫冷卻劑。", fact:"通電時會發出明亮的橘紅色光芒，「霓虹燈」即得名於 Neon 的音譯。" },
-            { n:11, s:"Na", zh:"鈉", en:"Sodium", m:"22.990", c:"alkali", g:1, ga:"1A", p:3, row:3, col:1, state:"固態", uses:"食鹽（氯化鈉）、小蘇打（碳酸氫鈉）、黃光路燈（高壓鈉燈）。", fact:"遇水會劇烈反應並產生氫氣與高熱甚至起火，實驗室須保存在礦物油中。" },
-            { n:12, s:"Mg", zh:"鎂", en:"Magnesium", m:"24.305", c:"alkaline", g:2, ga:"2A", p:3, row:3, col:2, state:"固態", uses:"筆電與相機輕量化鎂合金外殼、煙火與信號彈、胃藥制酸劑。", fact:"燃燒時會發出極度耀眼的白光，也是植物葉綠素分子中心的關鍵元素。" },
-            { n:13, s:"Al", zh:"鋁", en:"Aluminium", m:"26.982", c:"post-transition", g:13, ga:"3A", p:3, row:3, col:13, state:"固態", uses:"鋁箔紙、飲料鋁罐、飛機機身結構、高壓電纜與門窗框架。", fact:"地殼中含量最豐富的金屬，表面會形成緻密氧化鋁保護膜防止生鏽。" },
-            { n:14, s:"Si", zh:"矽", en:"Silicon", m:"28.085", c:"metalloid", g:14, ga:"4A", p:3, row:3, col:14, state:"固態", uses:"半導體晶圓與電腦晶片、太陽能電池板、玻璃與建築矽利康。", fact:"台灣科技業的靈魂元素！地殼含量第二多，僅次於氧，是現代電子工業基石。" },
-            { n:15, s:"P", zh:"磷", en:"Phosphorus", m:"30.974", c:"nonmetal", g:15, ga:"5A", p:3, row:3, col:15, state:"固態", uses:"火柴盒側面紅磷摩擦面、農業磷肥、人體骨骼與牙齒（磷酸鈣）。", fact:"白磷燃點極低（約34°C）在空氣中會自燃發光（鬼火成因），紅磷則穩定安全。" },
-            { n:16, s:"S", zh:"硫", en:"Sulfur", m:"32.06", c:"nonmetal", g:16, ga:"6A", p:3, row:3, col:16, state:"固態", uses:"製造硫酸（工業之母）、輪胎橡膠硫化增加彈性、殺菌藥膏與火藥。", fact:"台灣陽明山大屯火山區常見的黃色結晶即為天然硫磺，燃燒有刺激性氣味。" },
-            { n:17, s:"Cl", zh:"氯", en:"Chlorine", m:"35.45", c:"halogen", g:17, ga:"7A", p:3, row:3, col:17, state:"氣態", uses:"自來水與游泳池殺菌消毒、漂白水、PVC塑膠管線製造。", fact:"黃綠色有強烈刺激性臭味的有毒氣體，與鈉結合卻成為每天必吃的食鹽。" },
-            { n:18, s:"Ar", zh:"氬", en:"Argon", m:"39.948", c:"noble", g:18, ga:"8A", p:3, row:3, col:18, state:"氣態", uses:"白熾燈泡填充保護氣體、電焊保護氣體（氬焊）、博物館珍貴文物保存。", fact:"空氣中含量最多的惰性氣體（約0.93%），英文原意為「懶惰」之意。" },
-            { n:19, s:"K", zh:"鉀", en:"Potassium", m:"39.098", c:"alkali", g:1, ga:"1A", p:4, row:4, col:1, state:"固態", uses:"植物生長三大要素之一（鉀肥）、維持人體神經傳導與心臟跳動。", fact:"比鈉更活潑，投入水中會立刻產生紫色火焰並劇烈反應，香蕉富含鉀離子。" },
-            { n:20, s:"Ca", zh:"鈣", en:"Calcium", m:"40.078", c:"alkaline", g:2, ga:"2A", p:4, row:4, col:2, state:"固態", uses:"人體骨骼與牙齒主要成分、建築水泥與石灰、大理石與粉筆（碳酸鈣）。", fact:"人體內含量最多的金屬元素，牛乳、小魚乾與深綠色蔬菜都富含鈣質。" },
-            { n:21, s:"Sc", zh:"鈧", en:"Scandium", m:"44.956", c:"transition", g:3, ga:"3B", p:4, row:4, col:3, state:"固態", uses:"高級自行車車架與棒球棒的鋁鈧合金、體育場高亮度金屬鹵化物燈。", fact:"門得列夫在建立週期表時曾精準預言它的存在（稱為類硼），後來果然被發現。" },
-            { n:22, s:"Ti", zh:"鈦", en:"Titanium", m:"47.867", c:"transition", g:4, ga:"4B", p:4, row:4, col:4, state:"固態", uses:"人工關節與植牙材料、航太飛機引擎、眼鏡框、防曬乳（二氧化鈦）。", fact:"具有極佳的生物相容性，人體不會排斥，且強度與鋼相當但重量輕了45%。" },
-            { n:23, s:"V", zh:"釩", en:"Vanadium", m:"50.942", c:"transition", g:5, ga:"5B", p:4, row:4, col:5, state:"固態", uses:"高強度工具鋼（鉻釩鋼扳手）、大型電網儲能用「全釩液流電池」。", fact:"釩離子在不同氧化態下會呈現紫、藍、綠、黃四種繽紛色彩，得名於北歐美神。" },
-            { n:24, s:"Cr", zh:"鉻", en:"Chromium", m:"51.996", c:"transition", g:6, ga:"6B", p:4, row:4, col:6, state:"固態", uses:"不鏽鋼抗腐蝕關鍵成分、汽車零件與水龍頭亮面電鍍、綠寶石顯色。", fact:"英文名源自希臘文「顏色」，紅寶石的紅色與祖母綠的綠色都來自微量的鉻。" },
-            { n:25, s:"Mn", zh:"錳", en:"Manganese", m:"54.938", c:"transition", g:7, ga:"7B", p:4, row:4, col:7, state:"固態", uses:"乾電池（二氧化錳）、煉鋼脫氧與增加耐磨度、電動車三元鋰電池。", fact:"鐵軌與保險箱常用高錳鋼製造，受到撞擊時表面反而會變得更加堅硬。" },
-            { n:26, s:"Fe", zh:"鐵", en:"Iron", m:"55.845", c:"transition", g:8, ga:"8B", p:4, row:4, col:8, state:"固態", uses:"建築鋼筋、汽車船舶機械製造、人體血紅素攜帶氧氣的核心。", fact:"地球核心主要由鐵與鎳組成，也是人類文明史上使用最廣泛的結構金屬。" },
-            { n:27, s:"Co", zh:"鈷", en:"Cobalt", m:"58.933", c:"transition", g:9, ga:"8B", p:4, row:4, col:9, state:"固態", uses:"手機與電動車鋰電池正極材料、強力磁鐵、陶瓷與玻璃的深藍色顏料（鈷藍）。", fact:"具有鐵磁性，維生素B12分子中也含有鈷，因此維生素B12呈現鮮紅色。" },
-            { n:28, s:"Ni", zh:"鎳", en:"Nickel", m:"58.693", c:"transition", g:10, ga:"8B", p:4, row:4, col:10, state:"固態", uses:"硬幣鑄造（如新台幣硬幣）、不鏽鋼合金、鎳氫充電電池與電鍍防鏽。", fact:"耐腐蝕性極佳，許多隕石（鐵隕石）中都含有高比例的鐵鎳合金。" },
-            { n:29, s:"Cu", zh:"銅", en:"Copper", m:"63.546", c:"transition", g:11, ga:"1B", p:4, row:4, col:11, state:"固態", uses:"電線與電路板導電材料、冷氣散熱銅管、青銅器與黃銅樂器。", fact:"少數天然呈現紅橙金屬光澤的金屬，導電與導熱性在所有金屬中僅次於銀。" },
-            { n:30, s:"Zn", zh:"鋅", en:"Zinc", m:"65.38", c:"transition", g:12, ga:"2B", p:4, row:4, col:12, state:"固態", uses:"鍍鋅鋼板（白鐵）防鏽、乾電池外殼、防曬乳氧化鋅、人體免疫必需微量元素。", fact:"與銅熔合可製成金黃色的黃銅，人體缺鋅會影響味覺與傷口癒合。" },
-            { n:31, s:"Ga", zh:"鎵", en:"Gallium", m:"69.723", c:"post-transition", g:13, ga:"3A", p:4, row:4, col:13, state:"固態", uses:"LED發光二極體（氮化鎵）、5G通訊與快充充電器晶片、雷射二極體。", fact:"熔點只有 29.76°C，放在手心裡就會被體溫融化成銀白色液體！" },
-            { n:32, s:"Ge", zh:"鍺", en:"Germanium", m:"72.630", c:"metalloid", g:14, ga:"4A", p:4, row:4, col:14, state:"固態", uses:"光纖通訊核心材料、紅外線夜視鏡頭、早期電晶體與太陽能電池。", fact:"因為紅外線可以穿透鍺晶體，因此常被製成熱像儀與紅外線光學透鏡。" },
-            { n:33, s:"As", zh:"砷", en:"Arsenic", m:"74.922", c:"metalloid", g:15, ga:"5A", p:4, row:4, col:15, state:"固態", uses:"砷化鎵高頻通訊晶片（手機射頻元件）、木材防腐劑、半導體摻雜劑。", fact:"三氧化二砷即為古代著名的毒藥「砒霜」，但在現代半導體工業卻非常重要。" },
-            { n:34, s:"Se", zh:"硒", en:"Selenium", m:"78.971", c:"nonmetal", g:16, ga:"6A", p:4, row:4, col:16, state:"固態", uses:"影印機與雷射印表機感光鼓、抗屑洗髮精、抗氧化保健食品。", fact:"具有「光電導性」，光照越強導電性越好，因此早期被用來製作曝光表。" },
-            { n:35, s:"Br", zh:"溴", en:"Bromine", m:"79.904", c:"halogen", g:17, ga:"7A", p:4, row:4, col:17, state:"液態", uses:"電子產品塑膠外殼阻燃劑、農業燻蒸劑、傳統底片感光乳劑（溴化銀）。", fact:"常溫常壓下唯一呈現「液態」的非金屬元素，為深紅棕色且極易揮發。" },
-            { n:36, s:"Kr", zh:"氪", en:"Krypton", m:"83.798", c:"noble", g:18, ga:"8A", p:4, row:4, col:18, state:"氣態", uses:"高級攝影閃光燈、機場跑道高穿透力導航燈、雙層隔熱玻璃填充氣體。", fact:"放電時發出明亮的白綠色光，超人漫畫中的故鄉「氪星」即借用了它的名字。" },
-            { n:37, s:"Rb", zh:"銣", en:"Rubidium", m:"85.468", c:"alkali", g:1, ga:"1A", p:5, row:5, col:1, state:"固態", uses:"高精度原子鐘（GPS衛星定位核心）、光電管、煙火紫色顯色劑。", fact:"極度活潑的鹼金屬，暴露在空氣中就會自燃，焰色反應呈現深紫紅色。" },
-            { n:38, s:"Sr", zh:"鍶", en:"Strontium", m:"87.62", c:"alkaline", g:2, ga:"2A", p:5, row:5, col:2, state:"固態", uses:"紅色煙火與信號彈顯色劑、敏感性牙膏（氯化鍶）、夜光塗料。", fact:"焰色反應會發出鮮豔的深紅色光芒，幾乎所有紅色煙火都少不了鍶化合物。" },
-            { n:39, s:"Y", zh:"釔", en:"Yttrium", m:"88.906", c:"transition", g:3, ga:"3B", p:5, row:5, col:3, state:"固態", uses:"白光LED螢光粉、YAG雷射水晶、高溫超導體材料與人造鑽石。", fact:"發現於瑞典小鎮「伊特比（Ytterby）」，該小鎮一口氣命名了釔、鐿、鋱、鉺四個元素。" },
-            { n:40, s:"Zr", zh:"鋯", en:"Zirconium", m:"91.224", c:"transition", g:4, ga:"4B", p:5, row:5, col:4, state:"固態", uses:"核反應爐燃料棒護套、全瓷冠假牙（二氧化鋯）、高硬度陶瓷刀。", fact:"幾乎不吸收熱中子且極耐高溫腐蝕，是核能發電廠不可或缺的結構材料。" },
-            { n:41, s:"Nb", zh:"鈮", en:"Niobium", m:"92.906", c:"transition", g:5, ga:"5B", p:5, row:5, col:5, state:"固態", uses:"大型粒子對撞機超導磁鐵、火箭噴嘴耐熱合金、高強度橋梁結構鋼。", fact:"經陽極處理後表面氧化膜能折射出彩虹般的金屬色彩，常被用來製作時尚飾品。" },
-            { n:42, s:"Mo", zh:"鉬", en:"Molybdenum", m:"95.95", c:"transition", g:6, ga:"6B", p:5, row:5, col:6, state:"固態", uses:"高強度合金鋼（鉻鉬鋼）、高溫潤滑劑（二硫化鉬）、人體酵素輔因子。", fact:"熔點高達 2,623°C，在極高溫下依然能保持極高強度，常用於飛彈與引擎零件。" },
-            { n:43, s:"Tc", zh:"鎝", en:"Technetium", m:"[98]", c:"transition", g:7, ga:"7B", p:5, row:5, col:7, state:"固態", uses:"醫院核子醫學骨骼與心臟掃描顯影劑（鎝-99m）。", fact:"週期表中原子序最小的「純人工合成放射性元素」，名稱源自希臘文「人造」。" },
-            { n:44, s:"Ru", zh:"釕", en:"Ruthenium", m:"101.07", c:"transition", g:8, ga:"8B", p:5, row:5, col:8, state:"固態", uses:"高密度硬碟磁碟塗層、高級鋼筆筆尖耐磨合金、太陽能電池染料。", fact:"屬於稀有的鉑系貴金屬，在電器接點中加入少量釕能大幅提高耐磨壽命。" },
-            { n:45, s:"Rh", zh:"銠", en:"Rhodium", m:"102.91", c:"transition", g:9, ga:"8B", p:5, row:5, col:9, state:"固態", uses:"汽車排氣管觸媒轉化器（淨化廢氣）、白金珠寶表面電鍍增亮。", fact:"世界上最昂貴的貴金屬之一，反光率極高且永不氧化變暗，白金戒指常鍍銠。" },
-            { n:46, s:"Pd", zh:"鈀", en:"Palladium", m:"106.42", c:"transition", g:10, ga:"8B", p:5, row:5, col:10, state:"固態", uses:"汽車觸媒轉化器、純化氫氣過濾膜、多層陶瓷電容（MLCC）與白金首飾。", fact:"具有驚人的吸氫能力，常溫下能吸收自身體積 900 倍的氫氣，宛如「氫氣海綿」。" },
-            { n:47, s:"Ag", zh:"銀", en:"Silver", m:"107.87", c:"transition", g:11, ga:"1B", p:5, row:5, col:11, state:"固態", uses:"高級珠寶銀飾、太陽能電池導電銀漿、抗菌敷料、高級鏡面反射層。", fact:"所有金屬中「導電性」與「導熱性」的第一名！遇到硫化物表面會氧化變黑。" },
-            { n:48, s:"Cd", zh:"鎘", en:"Cadmium", m:"112.41", c:"transition", g:12, ga:"2B", p:5, row:5, col:12, state:"固態", uses:"鎳鎘充電電池、核反應爐控制棒、量子點電視顯示技術（硒化鎘）。", fact:"具累積性重金屬毒性（曾引發日本痛痛病），現代電池已逐步淘汰並嚴格回收。" },
-            { n:49, s:"In", zh:"銦", en:"Indium", m:"114.82", c:"post-transition", g:13, ga:"3A", p:5, row:5, col:13, state:"固態", uses:"智慧型手機與液晶螢幕透明導電膜（ITO氧化銦錫）、低熔點焊料。", fact:"質地極軟，用指甲就能劃出痕跡，彎曲純銦棒時會發出類似哭泣的「銦鳴聲」。" },
-            { n:50, s:"Sn", zh:"錫", en:"Tin", m:"118.71", c:"post-transition", g:14, ga:"4A", p:5, row:5, col:14, state:"固態", uses:"電子電路板焊接焊錫、食品罐頭內壁鍍錫防鏽（馬口鐵）、青銅合金。", fact:"低溫（13.2°C以下）時銀白色的「白錫」會慢慢轉變成粉末狀的「灰錫」（錫疫）。" },
-            { n:51, s:"Sb", zh:"銻", en:"Antimony", m:"121.76", c:"metalloid", g:15, ga:"5A", p:5, row:5, col:15, state:"固態", uses:"衣物與塑膠阻燃劑、鉛酸蓄電池硬化合金、半導體紅外線偵測器。", fact:"少數凝固時體積會略微「膨脹」的物質（像水結冰一樣），適合用來鑄造精細字模。" },
-            { n:52, s:"Te", zh:"碲", en:"Tellurium", m:"127.60", c:"metalloid", g:16, ga:"6A", p:5, row:5, col:16, state:"固態", uses:"碲化鎘薄膜太陽能電池、熱電致冷晶片、改善鋼與銅的切削加工性。", fact:"名稱源自拉丁文「地球（Tellus）」，與硒、硫同族，在半導體與熱電材料中極具潛力。" },
-            { n:53, s:"I", zh:"碘", en:"Iodine", m:"126.90", c:"halogen", g:17, ga:"7A", p:5, row:5, col:17, state:"固態", uses:"醫療傷口消毒（優碘）、加碘食鹽預防甲狀腺腫大、偏光片製造。", fact:"常溫下是紫黑色有光澤的固體，加熱不經液態會直接「昇華」成美麗的紫色蒸氣。" },
-            { n:54, s:"Xe", zh:"氙", en:"Xenon", m:"131.29", c:"noble", g:18, ga:"8A", p:5, row:5, col:18, state:"氣態", uses:"汽車高亮度HID氙氣頭燈、電影院大型投影機燈泡、太空船離子推進器燃料。", fact:"極為稀有的惰性氣體，通電時發出接近太陽光的明亮藍白光，也是最重的穩定惰性氣體。" },
-            { n:55, s:"Cs", zh:"銫", en:"Cesium", m:"132.91", c:"alkali", g:1, ga:"1A", p:6, row:6, col:1, state:"固態", uses:"國際標準時間定義的「銫原子鐘」（誤差千萬年不到一秒）、石油鑽探液。", fact:"金黃色的柔軟金屬，熔點僅 28.5°C，化學性質極度活潑，遇冷水就會劇烈爆炸。" },
-            { n:56, s:"Ba", zh:"鋇", en:"Barium", m:"137.33", c:"alkaline", g:2, ga:"2A", p:6, row:6, col:2, state:"固態", uses:"醫院腸胃道X光顯影劑（硫酸鋇「鋇餐」）、綠色煙火顯色劑、真空管吸氣劑。", fact:"可溶性鋇鹽有劇毒，但硫酸鋇完全不溶於水與胃酸，因此能安全作為消化道造影劑。" },
+            { n:1, s:"H", zh:"氫", zy:"ㄑㄧㄥ", en:"Hydrogen", m:"1.008", c:"nonmetal", g:1, ga:"1A", p:1, row:1, col:1, state:"氣態", uses:"火箭燃料、製造氨氣與肥料、氫燃料電池潔淨能源。", fact:"宇宙中最豐富的元素，也是最輕的氣體，放電時會發出紫紅色光芒。" },
+            { n:2, s:"He", zh:"氦", zy:"ㄏㄞˋ", en:"Helium", m:"4.0026", c:"noble", g:18, ga:"8A", p:1, row:1, col:18, state:"氣態", uses:"安全氣球與飛船填充氣體、核磁共振(MRI)超導磁鐵冷卻劑。", fact:"沸點最低的元素（-268.9°C），極度穩定且不可燃，比空氣輕。" },
+            { n:3, s:"Li", zh:"鋰", zy:"ㄌㄧˇ", en:"Lithium", m:"6.94", c:"alkali", g:1, ga:"1A", p:2, row:2, col:1, state:"固態", uses:"手機與電動車鋰離子電池、航太輕量化合金、精神科穩定藥物。", fact:"密度最小的金屬，質地柔軟可用小刀切割，能浮在油面上。" },
+            { n:4, s:"Be", zh:"鈹", zy:"ㄆㄧˊ", en:"Beryllium", m:"9.0122", c:"alkaline", g:2, ga:"2A", p:2, row:2, col:2, state:"固態", uses:"航太精密儀器、X光機視窗材料、高強度銅鈹合金彈簧。", fact:"熔點高且極輕，但粉塵具有劇毒，祖母綠寶石中就含有鈹元素。" },
+            { n:5, s:"B", zh:"硼", zy:"ㄆㄥˊ", en:"Boron", m:"10.81", c:"metalloid", g:13, ga:"3A", p:2, row:2, col:13, state:"固態", uses:"耐熱玻璃（如實驗室燒杯）、清潔劑硼砂、農作物微量肥料。", fact:"硬度和鑽石相近的類金屬，也是核反應爐中用來吸收中子的控制棒材料。" },
+            { n:6, s:"C", zh:"碳", zy:"ㄊㄢˋ", en:"Carbon", m:"12.011", c:"nonmetal", g:14, ga:"4A", p:2, row:2, col:14, state:"固態", uses:"所有有機生命基礎、鑽石珠寶、石墨鉛筆芯、碳纖維複合材料。", fact:"擁有許多同素異形體，從最硬的鑽石到能導電的石墨烯都是純碳構成。" },
+            { n:7, s:"N", zh:"氮", zy:"ㄉㄢˋ", en:"Nitrogen", m:"14.007", c:"nonmetal", g:15, ga:"5A", p:2, row:2, col:15, state:"氣態", uses:"食品包裝填充保鮮氣體、液態氮急速冷凍、製造氮肥與炸藥。", fact:"佔地球大氣體積約 78%，是蛋白質與 DNA 不可或缺的核心元素。" },
+            { n:8, s:"O", zh:"氧", zy:"ㄧㄤˇ", en:"Oxygen", m:"15.999", c:"nonmetal", g:16, ga:"6A", p:2, row:2, col:16, state:"氣態", uses:"生物呼吸維生、醫療急救供氧、煉鋼助燃、火箭液態氧推進劑。", fact:"地殼中含量最多的元素（約46%），液態氧呈現迷人的淡藍色且具順磁性。" },
+            { n:9, s:"F", zh:"氟", zy:"ㄈㄨˊ", en:"Fluorine", m:"18.998", c:"halogen", g:17, ga:"7A", p:2, row:2, col:17, state:"氣態", uses:"含氟牙膏預防蛀牙、鐵氟龍不沾鍋塗層、冷媒與半導體蝕刻氣體。", fact:"化學性質最活潑的非金屬元素，電負度最高，幾乎能與所有元素反應。" },
+            { n:10, s:"Ne", zh:"氖", zy:"ㄋㄞˇ", en:"Neon", m:"20.180", c:"noble", g:18, ga:"8A", p:2, row:2, col:18, state:"氣態", uses:"五光十色的霓虹燈招牌、高壓指示燈、雷射與低溫冷卻劑。", fact:"通電時會發出明亮的橘紅色光芒，「霓虹燈」即得名於 Neon 的音譯。" },
+            { n:11, s:"Na", zh:"鈉", zy:"ㄋㄚˋ", en:"Sodium", m:"22.990", c:"alkali", g:1, ga:"1A", p:3, row:3, col:1, state:"固態", uses:"食鹽（氯化鈉）、小蘇打（碳酸氫鈉）、黃光路燈（高壓鈉燈）。", fact:"遇水會劇烈反應並產生氫氣與高熱甚至起火，實驗室須保存在礦物油中。" },
+            { n:12, s:"Mg", zh:"鎂", zy:"ㄇㄟˇ", en:"Magnesium", m:"24.305", c:"alkaline", g:2, ga:"2A", p:3, row:3, col:2, state:"固態", uses:"筆電與相機輕量化鎂合金外殼、煙火與信號彈、胃藥制酸劑。", fact:"燃燒時會發出極度耀眼的白光，也是植物葉綠素分子中心的關鍵元素。" },
+            { n:13, s:"Al", zh:"鋁", zy:"ㄌㄩˇ", en:"Aluminium", m:"26.982", c:"post-transition", g:13, ga:"3A", p:3, row:3, col:13, state:"固態", uses:"鋁箔紙、飲料鋁罐、飛機機身結構、高壓電纜與門窗框架。", fact:"地殼中含量最豐富的金屬，表面會形成緻密氧化鋁保護膜防止生鏽。" },
+            { n:14, s:"Si", zh:"矽", zy:"ㄒㄧˋ", en:"Silicon", m:"28.085", c:"metalloid", g:14, ga:"4A", p:3, row:3, col:14, state:"固態", uses:"半導體晶圓與電腦晶片、太陽能電池板、玻璃與建築矽利康。", fact:"台灣科技業的靈魂元素！地殼含量第二多，僅次於氧，是現代電子工業基石。" },
+            { n:15, s:"P", zh:"磷", zy:"ㄌㄧㄣˊ", en:"Phosphorus", m:"30.974", c:"nonmetal", g:15, ga:"5A", p:3, row:3, col:15, state:"固態", uses:"火柴盒側面紅磷摩擦面、農業磷肥、人體骨骼與牙齒（磷酸鈣）。", fact:"白磷燃點極低（約34°C）在空氣中會自燃發光（鬼火成因），紅磷則穩定安全。" },
+            { n:16, s:"S", zh:"硫", zy:"ㄌㄧㄡˊ", en:"Sulfur", m:"32.06", c:"nonmetal", g:16, ga:"6A", p:3, row:3, col:16, state:"固態", uses:"製造硫酸（工業之母）、輪胎橡膠硫化增加彈性、殺菌藥膏與火藥。", fact:"台灣陽明山大屯火山區常見的黃色結晶即為天然硫磺，燃燒有刺激性氣味。" },
+            { n:17, s:"Cl", zh:"氯", zy:"ㄌㄩˋ", en:"Chlorine", m:"35.45", c:"halogen", g:17, ga:"7A", p:3, row:3, col:17, state:"氣態", uses:"自來水與游泳池殺菌消毒、漂白水、PVC塑膠管線製造。", fact:"黃綠色有強烈刺激性臭味的有毒氣體，與鈉結合卻成為每天必吃的食鹽。" },
+            { n:18, s:"Ar", zh:"氬", zy:"ㄧㄚˋ", en:"Argon", m:"39.948", c:"noble", g:18, ga:"8A", p:3, row:3, col:18, state:"氣態", uses:"白熾燈泡填充保護氣體、電焊保護氣體（氬焊）、博物館珍貴文物保存。", fact:"空氣中含量最多的惰性氣體（約0.93%），英文原意為「懶惰」之意。" },
+            { n:19, s:"K", zh:"鉀", zy:"ㄐㄧㄚˇ", en:"Potassium", m:"39.098", c:"alkali", g:1, ga:"1A", p:4, row:4, col:1, state:"固態", uses:"植物生長三大要素之一（鉀肥）、維持人體神經傳導與心臟跳動。", fact:"比鈉更活潑，投入水中會立刻產生紫色火焰並劇烈反應，香蕉富含鉀離子。" },
+            { n:20, s:"Ca", zh:"鈣", zy:"ㄍㄞˋ", en:"Calcium", m:"40.078", c:"alkaline", g:2, ga:"2A", p:4, row:4, col:2, state:"固態", uses:"人體骨骼與牙齒主要成分、建築水泥與石灰、大理石與粉筆（碳酸鈣）。", fact:"人體內含量最多的金屬元素，牛乳、小魚乾與深綠色蔬菜都富含鈣質。" },
+            { n:21, s:"Sc", zh:"鈧", zy:"ㄎㄤˋ", en:"Scandium", m:"44.956", c:"transition", g:3, ga:"3B", p:4, row:4, col:3, state:"固態", uses:"高級自行車車架與棒球棒的鋁鈧合金、體育場高亮度金屬鹵化物燈。", fact:"門得列夫在建立週期表時曾精準預言它的存在（稱為類硼），後來果然被發現。" },
+            { n:22, s:"Ti", zh:"鈦", zy:"ㄊㄞˋ", en:"Titanium", m:"47.867", c:"transition", g:4, ga:"4B", p:4, row:4, col:4, state:"固態", uses:"人工關節與植牙材料、航太飛機引擎、眼鏡框、防曬乳（二氧化鈦）。", fact:"具有極佳的生物相容性，人體不會排斥，且強度與鋼相當但重量輕了45%。" },
+            { n:23, s:"V", zh:"釩", zy:"ㄈㄢˊ", en:"Vanadium", m:"50.942", c:"transition", g:5, ga:"5B", p:4, row:4, col:5, state:"固態", uses:"高強度工具鋼（鉻釩鋼扳手）、大型電網儲能用「全釩液流電池」。", fact:"釩離子在不同氧化態下會呈現紫、藍、綠、黃四種繽紛色彩，得名於北歐美神。" },
+            { n:24, s:"Cr", zh:"鉻", zy:"ㄍㄜˋ", en:"Chromium", m:"51.996", c:"transition", g:6, ga:"6B", p:4, row:4, col:6, state:"固態", uses:"不鏽鋼抗腐蝕關鍵成分、汽車零件與水龍頭亮面電鍍、綠寶石顯色。", fact:"英文名源自希臘文「顏色」，紅寶石的紅色與祖母綠的綠色都來自微量的鉻。" },
+            { n:25, s:"Mn", zh:"錳", zy:"ㄇㄥˇ", en:"Manganese", m:"54.938", c:"transition", g:7, ga:"7B", p:4, row:4, col:7, state:"固態", uses:"乾電池（二氧化錳）、煉鋼脫氧與增加耐磨度、電動車三元鋰電池。", fact:"鐵軌與保險箱常用高錳鋼製造，受到撞擊時表面反而會變得更加堅硬。" },
+            { n:26, s:"Fe", zh:"鐵", zy:"ㄊㄧㄝˇ", en:"Iron", m:"55.845", c:"transition", g:8, ga:"8B", p:4, row:4, col:8, state:"固態", uses:"建築鋼筋、汽車船舶機械製造、人體血紅素攜帶氧氣的核心。", fact:"地球核心主要由鐵與鎳組成，也是人類文明史上使用最廣泛的結構金屬。" },
+            { n:27, s:"Co", zh:"鈷", zy:"ㄍㄨˇ", en:"Cobalt", m:"58.933", c:"transition", g:9, ga:"8B", p:4, row:4, col:9, state:"固態", uses:"手機與電動車鋰電池正極材料、強力磁鐵、陶瓷與玻璃的深藍色顏料（鈷藍）。", fact:"具有鐵磁性，維生素B12分子中也含有鈷，因此維生素B12呈現鮮紅色。" },
+            { n:28, s:"Ni", zh:"鎳", zy:"ㄋㄧㄝˋ", en:"Nickel", m:"58.693", c:"transition", g:10, ga:"8B", p:4, row:4, col:10, state:"固態", uses:"硬幣鑄造（如新台幣硬幣）、不鏽鋼合金、鎳氫充電電池與電鍍防鏽。", fact:"耐腐蝕性極佳，許多隕石（鐵隕石）中都含有高比例的鐵鎳合金。" },
+            { n:29, s:"Cu", zh:"銅", zy:"ㄊㄨㄥˊ", en:"Copper", m:"63.546", c:"transition", g:11, ga:"1B", p:4, row:4, col:11, state:"固態", uses:"電線與電路板導電材料、冷氣散熱銅管、青銅器與黃銅樂器。", fact:"少數天然呈現紅橙金屬光澤的金屬，導電與導熱性在所有金屬中僅次於銀。" },
+            { n:30, s:"Zn", zh:"鋅", zy:"ㄒㄧㄣ", en:"Zinc", m:"65.38", c:"transition", g:12, ga:"2B", p:4, row:4, col:12, state:"固態", uses:"鍍鋅鋼板（白鐵）防鏽、乾電池外殼、防曬乳氧化鋅、人體免疫必需微量元素。", fact:"與銅熔合可製成金黃色的黃銅，人體缺鋅會影響味覺與傷口癒合。" },
+            { n:31, s:"Ga", zh:"鎵", zy:"ㄐㄧㄚ", en:"Gallium", m:"69.723", c:"post-transition", g:13, ga:"3A", p:4, row:4, col:13, state:"固態", uses:"LED發光二極體（氮化鎵）、5G通訊與快充充電器晶片、雷射二極體。", fact:"熔點只有 29.76°C，放在手心裡就會被體溫融化成銀白色液體！" },
+            { n:32, s:"Ge", zh:"鍺", zy:"ㄓㄜˇ", en:"Germanium", m:"72.630", c:"metalloid", g:14, ga:"4A", p:4, row:4, col:14, state:"固態", uses:"光纖通訊核心材料、紅外線夜視鏡頭、早期電晶體與太陽能電池。", fact:"因為紅外線可以穿透鍺晶體，因此常被製成熱像儀與紅外線光學透鏡。" },
+            { n:33, s:"As", zh:"砷", zy:"ㄕㄣ", en:"Arsenic", m:"74.922", c:"metalloid", g:15, ga:"5A", p:4, row:4, col:15, state:"固態", uses:"砷化鎵高頻通訊晶片（手機射頻元件）、木材防腐劑、半導體摻雜劑。", fact:"三氧化二砷即為古代著名的毒藥「砒霜」，但在現代半導體工業卻非常重要。" },
+            { n:34, s:"Se", zh:"硒", zy:"ㄒㄧ", en:"Selenium", m:"78.971", c:"nonmetal", g:16, ga:"6A", p:4, row:4, col:16, state:"固態", uses:"影印機與雷射印表機感光鼓、抗屑洗髮精、抗氧化保健食品。", fact:"具有「光電導性」，光照越強導電性越好，因此早期被用來製作曝光表。" },
+            { n:35, s:"Br", zh:"溴", zy:"ㄒㄧㄡˋ", en:"Bromine", m:"79.904", c:"halogen", g:17, ga:"7A", p:4, row:4, col:17, state:"液態", uses:"電子產品塑膠外殼阻燃劑、農業燻蒸劑、傳統底片感光乳劑（溴化銀）。", fact:"常溫常壓下唯一呈現「液態」的非金屬元素，為深紅棕色且極易揮發。" },
+            { n:36, s:"Kr", zh:"氪", zy:"ㄎㄜˋ", en:"Krypton", m:"83.798", c:"noble", g:18, ga:"8A", p:4, row:4, col:18, state:"氣態", uses:"高級攝影閃光燈、機場跑道高穿透力導航燈、雙層隔熱玻璃填充氣體。", fact:"放電時發出明亮的白綠色光，超人漫畫中的故鄉「氪星」即借用了它的名字。" },
+            { n:37, s:"Rb", zh:"銣", zy:"ㄖㄨˊ", en:"Rubidium", m:"85.468", c:"alkali", g:1, ga:"1A", p:5, row:5, col:1, state:"固態", uses:"高精度原子鐘（GPS衛星定位核心）、光電管、煙火紫色顯色劑。", fact:"極度活潑的鹼金屬，暴露在空氣中就會自燃，焰色反應呈現深紫紅色。" },
+            { n:38, s:"Sr", zh:"鍶", zy:"ㄙ", en:"Strontium", m:"87.62", c:"alkaline", g:2, ga:"2A", p:5, row:5, col:2, state:"固態", uses:"紅色煙火與信號彈顯色劑、敏感性牙膏（氯化鍶）、夜光塗料。", fact:"焰色反應會發出鮮豔的深紅色光芒，幾乎所有紅色煙火都少不了鍶化合物。" },
+            { n:39, s:"Y", zh:"釔", zy:"ㄧˇ", en:"Yttrium", m:"88.906", c:"transition", g:3, ga:"3B", p:5, row:5, col:3, state:"固態", uses:"白光LED螢光粉、YAG雷射水晶、高溫超導體材料與人造鑽石。", fact:"發現於瑞典小鎮「伊特比（Ytterby）」，該小鎮一口氣命名了釔、鐿、鋱、鉺四個元素。" },
+            { n:40, s:"Zr", zh:"鋯", zy:"ㄍㄠˋ", en:"Zirconium", m:"91.224", c:"transition", g:4, ga:"4B", p:5, row:5, col:4, state:"固態", uses:"核反應爐燃料棒護套、全瓷冠假牙（二氧化鋯）、高硬度陶瓷刀。", fact:"幾乎不吸收熱中子且極耐高溫腐蝕，是核能發電廠不可或缺的結構材料。" },
+            { n:41, s:"Nb", zh:"鈮", zy:"ㄋㄧˊ", en:"Niobium", m:"92.906", c:"transition", g:5, ga:"5B", p:5, row:5, col:5, state:"固態", uses:"大型粒子對撞機超導磁鐵、火箭噴嘴耐熱合金、高強度橋梁結構鋼。", fact:"經陽極處理後表面氧化膜能折射出彩虹般的金屬色彩，常被用來製作時尚飾品。" },
+            { n:42, s:"Mo", zh:"鉬", zy:"ㄇㄨˋ", en:"Molybdenum", m:"95.95", c:"transition", g:6, ga:"6B", p:5, row:5, col:6, state:"固態", uses:"高強度合金鋼（鉻鉬鋼）、高溫潤滑劑（二硫化鉬）、人體酵素輔因子。", fact:"熔點高達 2,623°C，在極高溫下依然能保持極高強度，常用於飛彈與引擎零件。" },
+            { n:43, s:"Tc", zh:"鎝", zy:"ㄊㄚˇ", en:"Technetium", m:"[98]", c:"transition", g:7, ga:"7B", p:5, row:5, col:7, state:"固態", uses:"醫院核子醫學骨骼與心臟掃描顯影劑（鎝-99m）。", fact:"週期表中原子序最小的「純人工合成放射性元素」，名稱源自希臘文「人造」。" },
+            { n:44, s:"Ru", zh:"釕", zy:"ㄌㄧㄠˇ", en:"Ruthenium", m:"101.07", c:"transition", g:8, ga:"8B", p:5, row:5, col:8, state:"固態", uses:"高密度硬碟磁碟塗層、高級鋼筆筆尖耐磨合金、太陽能電池染料。", fact:"屬於稀有的鉑系貴金屬，在電器接點中加入少量釕能大幅提高耐磨壽命。" },
+            { n:45, s:"Rh", zh:"銠", zy:"ㄌㄠˇ", en:"Rhodium", m:"102.91", c:"transition", g:9, ga:"8B", p:5, row:5, col:9, state:"固態", uses:"汽車排氣管觸媒轉化器（淨化廢氣）、白金珠寶表面電鍍增亮。", fact:"世界上最昂貴的貴金屬之一，反光率極高且永不氧化變暗，白金戒指常鍍銠。" },
+            { n:46, s:"Pd", zh:"鈀", zy:"ㄅㄚˇ", en:"Palladium", m:"106.42", c:"transition", g:10, ga:"8B", p:5, row:5, col:10, state:"固態", uses:"汽車觸媒轉化器、純化氫氣過濾膜、多層陶瓷電容（MLCC）與白金首飾。", fact:"具有驚人的吸氫能力，常溫下能吸收自身體積 900 倍的氫氣，宛如「氫氣海綿」。" },
+            { n:47, s:"Ag", zh:"銀", zy:"ㄧㄣˊ", en:"Silver", m:"107.87", c:"transition", g:11, ga:"1B", p:5, row:5, col:11, state:"固態", uses:"高級珠寶銀飾、太陽能電池導電銀漿、抗菌敷料、高級鏡面反射層。", fact:"所有金屬中「導電性」與「導熱性」的第一名！遇到硫化物表面會氧化變黑。" },
+            { n:48, s:"Cd", zh:"鎘", zy:"ㄍㄜˊ", en:"Cadmium", m:"112.41", c:"transition", g:12, ga:"2B", p:5, row:5, col:12, state:"固態", uses:"鎳鎘充電電池、核反應爐控制棒、量子點電視顯示技術（硒化鎘）。", fact:"具累積性重金屬毒性（曾引發日本痛痛病），現代電池已逐步淘汰並嚴格回收。" },
+            { n:49, s:"In", zh:"銦", zy:"ㄧㄣ", en:"Indium", m:"114.82", c:"post-transition", g:13, ga:"3A", p:5, row:5, col:13, state:"固態", uses:"智慧型手機與液晶螢幕透明導電膜（ITO氧化銦錫）、低熔點焊料。", fact:"質地極軟，用指甲就能劃出痕跡，彎曲純銦棒時會發出類似哭泣的「銦鳴聲」。" },
+            { n:50, s:"Sn", zh:"錫", zy:"ㄒㄧˊ", en:"Tin", m:"118.71", c:"post-transition", g:14, ga:"4A", p:5, row:5, col:14, state:"固態", uses:"電子電路板焊接焊錫、食品罐頭內壁鍍錫防鏽（馬口鐵）、青銅合金。", fact:"低溫（13.2°C以下）時銀白色的「白錫」會慢慢轉變成粉末狀的「灰錫」（錫疫）。" },
+            { n:51, s:"Sb", zh:"銻", zy:"ㄊㄧˋ", en:"Antimony", m:"121.76", c:"metalloid", g:15, ga:"5A", p:5, row:5, col:15, state:"固態", uses:"衣物與塑膠阻燃劑、鉛酸蓄電池硬化合金、半導體紅外線偵測器。", fact:"少數凝固時體積會略微「膨脹」的物質（像水結冰一樣），適合用來鑄造精細字模。" },
+            { n:52, s:"Te", zh:"碲", zy:"ㄉㄧˋ", en:"Tellurium", m:"127.60", c:"metalloid", g:16, ga:"6A", p:5, row:5, col:16, state:"固態", uses:"碲化鎘薄膜太陽能電池、熱電致冷晶片、改善鋼與銅的切削加工性。", fact:"名稱源自拉丁文「地球（Tellus）」，與硒、硫同族，在半導體與熱電材料中極具潛力。" },
+            { n:53, s:"I", zh:"碘", zy:"ㄉㄧㄢˇ", en:"Iodine", m:"126.90", c:"halogen", g:17, ga:"7A", p:5, row:5, col:17, state:"固態", uses:"醫療傷口消毒（優碘）、加碘食鹽預防甲狀腺腫大、偏光片製造。", fact:"常溫下是紫黑色有光澤的固體，加熱不經液態會直接「昇華」成美麗的紫色蒸氣。" },
+            { n:54, s:"Xe", zh:"氙", zy:"ㄒㄧㄢ", en:"Xenon", m:"131.29", c:"noble", g:18, ga:"8A", p:5, row:5, col:18, state:"氣態", uses:"汽車高亮度HID氙氣頭燈、電影院大型投影機燈泡、太空船離子推進器燃料。", fact:"極為稀有的惰性氣體，通電時發出接近太陽光的明亮藍白光，也是最重的穩定惰性氣體。" },
+            { n:55, s:"Cs", zh:"銫", zy:"ㄙㄜˋ", en:"Cesium", m:"132.91", c:"alkali", g:1, ga:"1A", p:6, row:6, col:1, state:"固態", uses:"國際標準時間定義的「銫原子鐘」（誤差千萬年不到一秒）、石油鑽探液。", fact:"金黃色的柔軟金屬，熔點僅 28.5°C，化學性質極度活潑，遇冷水就會劇烈爆炸。" },
+            { n:56, s:"Ba", zh:"鋇", zy:"ㄅㄟˋ", en:"Barium", m:"137.33", c:"alkaline", g:2, ga:"2A", p:6, row:6, col:2, state:"固態", uses:"醫院腸胃道X光顯影劑（硫酸鋇「鋇餐」）、綠色煙火顯色劑、真空管吸氣劑。", fact:"可溶性鋇鹽有劇毒，但硫酸鋇完全不溶於水與胃酸，因此能安全作為消化道造影劑。" },
             // Lanthanides (Row 9 in layout)
-            { n:57, s:"La", zh:"鑭", en:"Lanthanum", m:"138.91", c:"lanthanide", g:3, ga:"3B", p:6, row:9, col:3, state:"固態", uses:"高折射率相機鏡頭玻璃、油電混合車鎳氫電池負極、打火機打火石。", fact:"鑭系元素的領頭羊，名字源自希臘文「隱藏」，因為它當初隱藏在鈰礦石中被發現。" },
-            { n:58, s:"Ce", zh:"鈰", en:"Cerium", m:"140.12", c:"lanthanide", g:3, ga:"3B", p:6, row:9, col:4, state:"固態", uses:"手機螢幕與光學玻璃精密拋光粉（氧化鈰）、打火機火石、自潔烤箱塗層。", fact:"含量最豐富的稀土元素，在地殼中的含量甚至比銅和鉛還要多。" },
-            { n:59, s:"Pr", zh:"鐠", en:"Praseodymium", m:"140.91", c:"lanthanide", g:3, ga:"3B", p:6, row:9, col:5, state:"固態", uses:"飛機引擎高強度鎂合金、吹玻璃工人的護目鏡、強力永磁體添加劑。", fact:"化合物常呈現鮮豔的蘋果綠色，能過濾焊接與吹玻璃時產生的刺眼黃光。" },
-            { n:60, s:"Nd", zh:"釹", en:"Neodymium", m:"144.24", c:"lanthanide", g:3, ga:"3B", p:6, row:9, col:6, state:"固態", uses:"地表最強「釹鐵硼強力磁鐵」（耳機、硬碟、電動車馬達、風力發電機）。", fact:"一小塊釹磁鐵就能吸起自身重量數百倍的鐵塊，現代微型化電子產品都離不開它。" },
-            { n:61, s:"Pm", zh:"鉕", en:"Promethium", m:"[145]", c:"lanthanide", g:3, ga:"3B", p:6, row:9, col:7, state:"固態", uses:"太空探測器長效核電池、發光塗料與厚度測量儀。", fact:"所有鑭系元素中唯一沒有穩定同位素的放射性元素，以盜火英雄「普羅米修斯」命名。" },
-            { n:62, s:"Sm", zh:"釤", en:"Samarium", m:"150.36", c:"lanthanide", g:3, ga:"3B", p:6, row:9, col:8, state:"固態", uses:"耐高溫「釤鈷磁鐵」（航太與精密感測器）、癌症疼痛緩解放射性藥物。", fact:"釤鈷磁鐵雖然磁力略遜於釹磁鐵，但在高達 300°C 的高溫下仍不會消磁。" },
-            { n:63, s:"Eu", zh:"銪", en:"Europium", m:"151.96", c:"lanthanide", g:3, ga:"3B", p:6, row:9, col:9, state:"固態", uses:"歐元紙鈔紫外線防偽螢光粉、LED與螢幕紅色螢光粉。", fact:"所有稀土元素中最活潑、最軟的一種，在紫外光照射下會發出鮮豔的紅光或藍光。" },
-            { n:64, s:"Gd", zh:"釓", en:"Gadolinium", m:"157.25", c:"lanthanide", g:3, ga:"3B", p:6, row:9, col:10, state:"固態", uses:"醫院核磁共振(MRI)靜脈注射顯影劑、磁製冷材料、核反應爐中子吸收劑。", fact:"具有極強的順磁性，能大幅提升 MRI 醫學影像的清晰度，幫助醫師精準診斷。" },
-            { n:65, s:"Tb", zh:"鋱", en:"Terbium", m:"158.93", c:"lanthanide", g:3, ga:"3B", p:6, row:9, col:11, state:"固態", uses:"省電燈泡與顯示器綠色螢光粉、聲納系統磁致伸縮合金。", fact:"歐元紙鈔防偽油墨中的綠色螢光就是來自鋱化合物。" },
-            { n:66, s:"Dy", zh:"鏑", en:"Dysprosium", m:"162.50", c:"lanthanide", g:3, ga:"3B", p:6, row:9, col:12, state:"固態", uses:"電動車馬達釹磁鐵耐高溫添加劑、光碟片儲存材料。", fact:"在電動車高溫運作環境下，加入少量鏑能防止釹磁鐵失去磁性。" },
-            { n:67, s:"Ho", zh:"鈥", en:"Holmium", m:"164.93", c:"lanthanide", g:3, ga:"3B", p:6, row:9, col:13, state:"固態", uses:"醫療微創手術雷射（治療結石與前列腺）、超高磁場磁極導磁材料。", fact:"擁有所有自然元素中最高的「磁矩」，能產生極強的人造磁場。" },
-            { n:68, s:"Er", zh:"鉺", en:"Erbium", m:"167.26", c:"lanthanide", g:3, ga:"3B", p:6, row:9, col:14, state:"固態", uses:"海底光纖通訊訊號放大器（摻鉺光纖）、醫美飛梭雷射、粉紅色玻璃著色劑。", fact:"全球跨洋網際網路光纖每隔數十公里就需要摻鉺光纖放大器來維持光訊號強度。" },
-            { n:69, s:"Tm", zh:"銩", en:"Thulium", m:"168.93", c:"lanthanide", g:3, ga:"3B", p:6, row:9, col:15, state:"固態", uses:"攜帶式醫用X光機放射源、外科手術雷射、高溫超導材料。", fact:"自然界中最稀有的穩定稀土元素之一，名稱源自古希臘傳說中的極北之地「圖勒」。" },
-            { n:70, s:"Yb", zh:"鐿", en:"Ytterbium", m:"173.05", c:"lanthanide", g:3, ga:"3B", p:6, row:9, col:16, state:"固態", uses:"工業金屬切割高功率光纖雷射、超精密光學原子鐘、不鏽鋼晶粒細化。", fact:"鐿原子鐘的精準度甚至超越了傳統銫原子鐘，在宇宙年齡內誤差不到一秒。" },
-            { n:71, s:"Lu", zh:"鎦", en:"Lutetium", m:"174.97", c:"lanthanide", g:3, ga:"3B", p:6, row:9, col:17, state:"固態", uses:"正子斷層掃描(PET)閃爍晶體探測器、石油裂解催化劑、靶向癌症治療。", fact:"鑭系元素中原子序最大、密度最高且最堅硬的金屬，名稱源自巴黎的拉丁古名。" },
+            { n:57, s:"La", zh:"鑭", zy:"ㄌㄢˊ", en:"Lanthanum", m:"138.91", c:"lanthanide", g:3, ga:"3B", p:6, row:9, col:3, state:"固態", uses:"高折射率相機鏡頭玻璃、油電混合車鎳氫電池負極、打火機打火石。", fact:"鑭系元素的領頭羊，名字源自希臘文「隱藏」，因為它當初隱藏在鈰礦石中被發現。" },
+            { n:58, s:"Ce", zh:"鈰", zy:"ㄕˋ", en:"Cerium", m:"140.12", c:"lanthanide", g:3, ga:"3B", p:6, row:9, col:4, state:"固態", uses:"手機螢幕與光學玻璃精密拋光粉（氧化鈰）、打火機火石、自潔烤箱塗層。", fact:"含量最豐富的稀土元素，在地殼中的含量甚至比銅和鉛還要多。" },
+            { n:59, s:"Pr", zh:"鐠", zy:"ㄆㄨˇ", en:"Praseodymium", m:"140.91", c:"lanthanide", g:3, ga:"3B", p:6, row:9, col:5, state:"固態", uses:"飛機引擎高強度鎂合金、吹玻璃工人的護目鏡、強力永磁體添加劑。", fact:"化合物常呈現鮮豔的蘋果綠色，能過濾焊接與吹玻璃時產生的刺眼黃光。" },
+            { n:60, s:"Nd", zh:"釹", zy:"ㄋㄩˇ", en:"Neodymium", m:"144.24", c:"lanthanide", g:3, ga:"3B", p:6, row:9, col:6, state:"固態", uses:"地表最強「釹鐵硼強力磁鐵」（耳機、硬碟、電動車馬達、風力發電機）。", fact:"一小塊釹磁鐵就能吸起自身重量數百倍的鐵塊，現代微型化電子產品都離不開它。" },
+            { n:61, s:"Pm", zh:"鉕", zy:"ㄆㄛˇ", en:"Promethium", m:"[145]", c:"lanthanide", g:3, ga:"3B", p:6, row:9, col:7, state:"固態", uses:"太空探測器長效核電池、發光塗料與厚度測量儀。", fact:"所有鑭系元素中唯一沒有穩定同位素的放射性元素，以盜火英雄「普羅米修斯」命名。" },
+            { n:62, s:"Sm", zh:"釤", zy:"ㄕㄢ", en:"Samarium", m:"150.36", c:"lanthanide", g:3, ga:"3B", p:6, row:9, col:8, state:"固態", uses:"耐高溫「釤鈷磁鐵」（航太與精密感測器）、癌症疼痛緩解放射性藥物。", fact:"釤鈷磁鐵雖然磁力略遜於釹磁鐵，但在高達 300°C 的高溫下仍不會消磁。" },
+            { n:63, s:"Eu", zh:"銪", zy:"ㄧㄡˇ", en:"Europium", m:"151.96", c:"lanthanide", g:3, ga:"3B", p:6, row:9, col:9, state:"固態", uses:"歐元紙鈔紫外線防偽螢光粉、LED與螢幕紅色螢光粉。", fact:"所有稀土元素中最活潑、最軟的一種，在紫外光照射下會發出鮮豔的紅光或藍光。" },
+            { n:64, s:"Gd", zh:"釓", zy:"ㄍㄚˊ", en:"Gadolinium", m:"157.25", c:"lanthanide", g:3, ga:"3B", p:6, row:9, col:10, state:"固態", uses:"醫院核磁共振(MRI)靜脈注射顯影劑、磁製冷材料、核反應爐中子吸收劑。", fact:"具有極強的順磁性，能大幅提升 MRI 醫學影像的清晰度，幫助醫師精準診斷。" },
+            { n:65, s:"Tb", zh:"鋱", zy:"ㄊㄜˋ", en:"Terbium", m:"158.93", c:"lanthanide", g:3, ga:"3B", p:6, row:9, col:11, state:"固態", uses:"省電燈泡與顯示器綠色螢光粉、聲納系統磁致伸縮合金。", fact:"歐元紙鈔防偽油墨中的綠色螢光就是來自鋱化合物。" },
+            { n:66, s:"Dy", zh:"鏑", zy:"ㄉㄧ", en:"Dysprosium", m:"162.50", c:"lanthanide", g:3, ga:"3B", p:6, row:9, col:12, state:"固態", uses:"電動車馬達釹磁鐵耐高溫添加劑、光碟片儲存材料。", fact:"在電動車高溫運作環境下，加入少量鏑能防止釹磁鐵失去磁性。" },
+            { n:67, s:"Ho", zh:"鈥", zy:"ㄏㄨㄛˇ", en:"Holmium", m:"164.93", c:"lanthanide", g:3, ga:"3B", p:6, row:9, col:13, state:"固態", uses:"醫療微創手術雷射（治療結石與前列腺）、超高磁場磁極導磁材料。", fact:"擁有所有自然元素中最高的「磁矩」，能產生極強的人造磁場。" },
+            { n:68, s:"Er", zh:"鉺", zy:"ㄦˇ", en:"Erbium", m:"167.26", c:"lanthanide", g:3, ga:"3B", p:6, row:9, col:14, state:"固態", uses:"海底光纖通訊訊號放大器（摻鉺光纖）、醫美飛梭雷射、粉紅色玻璃著色劑。", fact:"全球跨洋網際網路光纖每隔數十公里就需要摻鉺光纖放大器來維持光訊號強度。" },
+            { n:69, s:"Tm", zh:"銩", zy:"ㄉㄧㄡ", en:"Thulium", m:"168.93", c:"lanthanide", g:3, ga:"3B", p:6, row:9, col:15, state:"固態", uses:"攜帶式醫用X光機放射源、外科手術雷射、高溫超導材料。", fact:"自然界中最稀有的穩定稀土元素之一，名稱源自古希臘傳說中的極北之地「圖勒」。" },
+            { n:70, s:"Yb", zh:"鐿", zy:"ㄧˋ", en:"Ytterbium", m:"173.05", c:"lanthanide", g:3, ga:"3B", p:6, row:9, col:16, state:"固態", uses:"工業金屬切割高功率光纖雷射、超精密光學原子鐘、不鏽鋼晶粒細化。", fact:"鐿原子鐘的精準度甚至超越了傳統銫原子鐘，在宇宙年齡內誤差不到一秒。" },
+            { n:71, s:"Lu", zh:"鎦", zy:"ㄌㄧㄡˊ", en:"Lutetium", m:"174.97", c:"lanthanide", g:3, ga:"3B", p:6, row:9, col:17, state:"固態", uses:"正子斷層掃描(PET)閃爍晶體探測器、石油裂解催化劑、靶向癌症治療。", fact:"鑭系元素中原子序最大、密度最高且最堅硬的金屬，名稱源自巴黎的拉丁古名。" },
             // Back to Period 6 (Cols 4-18)
-            { n:72, s:"Hf", zh:"鉿", en:"Hafnium", m:"178.49", c:"transition", g:4, ga:"4B", p:6, row:6, col:4, state:"固態", uses:"先進電腦CPU電晶體高介電絕緣層（High-k）、核潛艇反應爐控制棒。", fact:"化學性質與鋯極為相似，但吸中子能力卻與鋯完全相反，常作為核電廠安全控制棒。" },
-            { n:73, s:"Ta", zh:"鉭", en:"Tantalum", m:"180.95", c:"transition", g:5, ga:"5B", p:6, row:6, col:5, state:"固態", uses:"智慧型手機微型高容量鉭質電容器、外科手術植入鋼板與縫合線。", fact:"抗酸鹼腐蝕能力極強，常溫下連王水都無法腐蝕它，且對人體組織完全無刺激。" },
-            { n:74, s:"W", zh:"鎢", en:"Tungsten", m:"183.84", c:"transition", g:6, ga:"6B", p:6, row:6, col:6, state:"固態", uses:"傳統燈泡燈絲、工業切削碳化鎢鑽頭、穿甲彈芯與飛鏢配重。", fact:"所有純金屬中「熔點最高」（3,422°C），代號 W 來自德文礦物名 Wolfram。" },
-            { n:75, s:"Re", zh:"錸", en:"Rhenium", m:"186.21", c:"transition", g:7, ga:"7B", p:6, row:6, col:7, state:"固態", uses:"噴射戰鬥機與客機渦輪引擎高溫葉片（鎳錸超合金）、石油重整催化劑。", fact:"最後一個被發現的穩定自然元素（1925年），熔點僅次於鎢，極耐高溫蠕變。" },
-            { n:76, s:"Os", zh:"鋨", en:"Osmium", m:"190.23", c:"transition", g:8, ga:"8B", p:6, row:6, col:8, state:"固態", uses:"高級自來水筆筆尖耐磨合金、電氣開關接點、指紋顯影劑。", fact:"地球上「密度最高」的自然元素（22.59 g/cm³），比鉛還要重將近兩倍！" },
-            { n:77, s:"Ir", zh:"銥", en:"Iridium", m:"192.22", c:"transition", g:9, ga:"8B", p:6, row:6, col:9, state:"固態", uses:"汽車長效銥合金火星塞、OLED顯示器發光材料、標準公尺原器合金。", fact:"地殼中極為稀少，但在6600萬年前恐龍滅絕地層中富含銥，證實了小行星撞擊假說。" },
-            { n:78, s:"Pt", zh:"鉑", en:"Platinum", m:"195.08", c:"transition", g:10, ga:"8B", p:6, row:6, col:10, state:"固態", uses:"白金婚戒珠寶、氫燃料電池催化劑、抗癌藥物（順鉑）、實驗室坩堝。", fact:"俗稱「白金」，化學性質極穩定，即使在高溫下也不會氧化，是非常珍貴的催化劑。" },
-            { n:79, s:"Au", zh:"金", en:"Gold", m:"196.97", c:"transition", g:11, ga:"1B", p:6, row:6, col:11, state:"固態", uses:"黃金飾品與金融儲備、手機與晶片內部抗腐蝕金線接點、太空人面罩鍍膜。", fact:"延展性最好的金屬！1克純金可以打成 1 平方公尺的金箔，或拉成數公里細絲。" },
-            { n:80, s:"Hg", zh:"汞", en:"Mercury", m:"200.59", c:"transition", g:12, ga:"2B", p:6, row:6, col:12, state:"液態", uses:"傳統血壓計與溫度計（已逐步禁用）、日光燈管內微量汞蒸氣、牙科銀粉。", fact:"俗稱「水銀」，常溫常壓下唯一呈現「液態」的金屬元素，蒸氣具有神經毒性。" },
-            { n:81, s:"Tl", zh:"鉈", en:"Thallium", m:"204.38", c:"post-transition", g:13, ga:"3A", p:6, row:6, col:13, state:"固態", uses:"特殊光學玻璃、紅外線偵測器、心臟醫學顯影劑（鉈-201）。", fact:"無色無味但具有極高毒性，在歷史上曾被稱為「毒藥之王」，現已嚴格管制。" },
-            { n:82, s:"Pb", zh:"鉛", en:"Lead", m:"207.2", c:"post-transition", g:14, ga:"4A", p:6, row:6, col:14, state:"固態", uses:"汽車電瓶（鉛酸蓄電池）、醫院X光室防輻射鉛衣與鉛板、釣魚鉛錘。", fact:"原子序最大的穩定（非放射性）元素，密度高且能有效阻擋 X 光與伽馬射線。" },
-            { n:83, s:"Bi", zh:"鉍", en:"Bismuth", m:"208.98", c:"post-transition", g:15, ga:"5A", p:6, row:6, col:15, state:"固態", uses:"腸胃止瀉藥（次水楊酸鉍）、無毒環保子彈與釣具、消防灑水器低熔點保險絲。", fact:"重金屬中極少數幾乎無毒的元素，實驗室結晶時會形成階梯狀且表面呈彩虹色澤的晶體。" },
-            { n:84, s:"Po", zh:"釙", en:"Polonium", m:"[209]", c:"post-transition", g:16, ga:"6A", p:6, row:6, col:16, state:"固態", uses:"工業消除靜電刷、太空衛星熱電偶熱源。", fact:"居里夫婦於 1898 年發現的第一個放射性元素，居里夫人以祖國「波蘭（Poland）」命名。" },
-            { n:85, s:"At", zh:"砈", en:"Astatine", m:"[210]", c:"halogen", g:17, ga:"7A", p:6, row:6, col:17, state:"固態", uses:"前沿核子醫學「靶向阿爾法癌症治療」研究。", fact:"地球地殼中含量最稀少的自然元素，任何時刻全球地殼中的砈總量不到 1 克！" },
-            { n:86, s:"Rn", zh:"氡", en:"Radon", m:"[222]", c:"noble", g:18, ga:"8A", p:6, row:6, col:18, state:"氣態", uses:"地震水文前兆監測、地質水脈追蹤研究。", fact:"無色無味的放射性惰性氣體，由土壤岩石中的鈾衰變產生，密閉地下室需注意通風。" },
-            { n:87, s:"Fr", zh:"鍅", en:"Francium", m:"[223]", c:"alkali", g:1, ga:"1A", p:7, row:7, col:1, state:"固態", uses:"基礎原子物理與量子光學科學研究。", fact:"半衰期最長只有 22 分鐘，極度不穩定，從未有人能收集到肉眼可見的純鍅塊。" },
-            { n:88, s:"Ra", zh:"鐳", en:"Radium", m:"[226]", c:"alkaline", g:2, ga:"2A", p:7, row:7, col:2, state:"固態", uses:"早期夜光手錶塗料（現已停用）、部分骨骼轉移癌症的放射性治療（鐳-223）。", fact:"居里夫婦從數噸瀝青鈾礦中辛苦提煉出，在黑暗中會發出微弱的藍綠色螢光。" },
+            { n:72, s:"Hf", zh:"鉿", zy:"ㄏㄚ", en:"Hafnium", m:"178.49", c:"transition", g:4, ga:"4B", p:6, row:6, col:4, state:"固態", uses:"先進電腦CPU電晶體高介電絕緣層（High-k）、核潛艇反應爐控制棒。", fact:"化學性質與鋯極為相似，但吸中子能力卻與鋯完全相反，常作為核電廠安全控制棒。" },
+            { n:73, s:"Ta", zh:"鉭", zy:"ㄊㄢˇ", en:"Tantalum", m:"180.95", c:"transition", g:5, ga:"5B", p:6, row:6, col:5, state:"固態", uses:"智慧型手機微型高容量鉭質電容器、外科手術植入鋼板與縫合線。", fact:"抗酸鹼腐蝕能力極強，常溫下連王水都無法腐蝕它，且對人體組織完全無刺激。" },
+            { n:74, s:"W", zh:"鎢", zy:"ㄨ", en:"Tungsten", m:"183.84", c:"transition", g:6, ga:"6B", p:6, row:6, col:6, state:"固態", uses:"傳統燈泡燈絲、工業切削碳化鎢鑽頭、穿甲彈芯與飛鏢配重。", fact:"所有純金屬中「熔點最高」（3,422°C），代號 W 來自德文礦物名 Wolfram。" },
+            { n:75, s:"Re", zh:"錸", zy:"ㄌㄞˊ", en:"Rhenium", m:"186.21", c:"transition", g:7, ga:"7B", p:6, row:6, col:7, state:"固態", uses:"噴射戰鬥機與客機渦輪引擎高溫葉片（鎳錸超合金）、石油重整催化劑。", fact:"最後一個被發現的穩定自然元素（1925年），熔點僅次於鎢，極耐高溫蠕變。" },
+            { n:76, s:"Os", zh:"鋨", zy:"ㄜˊ", en:"Osmium", m:"190.23", c:"transition", g:8, ga:"8B", p:6, row:6, col:8, state:"固態", uses:"高級自來水筆筆尖耐磨合金、電氣開關接點、指紋顯影劑。", fact:"地球上「密度最高」的自然元素（22.59 g/cm³），比鉛還要重將近兩倍！" },
+            { n:77, s:"Ir", zh:"銥", zy:"ㄧ", en:"Iridium", m:"192.22", c:"transition", g:9, ga:"8B", p:6, row:6, col:9, state:"固態", uses:"汽車長效銥合金火星塞、OLED顯示器發光材料、標準公尺原器合金。", fact:"地殼中極為稀少，但在6600萬年前恐龍滅絕地層中富含銥，證實了小行星撞擊假說。" },
+            { n:78, s:"Pt", zh:"鉑", zy:"ㄅㄛˊ", en:"Platinum", m:"195.08", c:"transition", g:10, ga:"8B", p:6, row:6, col:10, state:"固態", uses:"白金婚戒珠寶、氫燃料電池催化劑、抗癌藥物（順鉑）、實驗室坩堝。", fact:"俗稱「白金」，化學性質極穩定，即使在高溫下也不會氧化，是非常珍貴的催化劑。" },
+            { n:79, s:"Au", zh:"金", zy:"ㄐㄧㄣ", en:"Gold", m:"196.97", c:"transition", g:11, ga:"1B", p:6, row:6, col:11, state:"固態", uses:"黃金飾品與金融儲備、手機與晶片內部抗腐蝕金線接點、太空人面罩鍍膜。", fact:"延展性最好的金屬！1克純金可以打成 1 平方公尺的金箔，或拉成數公里細絲。" },
+            { n:80, s:"Hg", zh:"汞", zy:"ㄍㄨㄥˇ", en:"Mercury", m:"200.59", c:"transition", g:12, ga:"2B", p:6, row:6, col:12, state:"液態", uses:"傳統血壓計與溫度計（已逐步禁用）、日光燈管內微量汞蒸氣、牙科銀粉。", fact:"俗稱「水銀」，常溫常壓下唯一呈現「液態」的金屬元素，蒸氣具有神經毒性。" },
+            { n:81, s:"Tl", zh:"鉈", zy:"ㄊㄚ", en:"Thallium", m:"204.38", c:"post-transition", g:13, ga:"3A", p:6, row:6, col:13, state:"固態", uses:"特殊光學玻璃、紅外線偵測器、心臟醫學顯影劑（鉈-201）。", fact:"無色無味但具有極高毒性，在歷史上曾被稱為「毒藥之王」，現已嚴格管制。" },
+            { n:82, s:"Pb", zh:"鉛", zy:"ㄑㄧㄢ", en:"Lead", m:"207.2", c:"post-transition", g:14, ga:"4A", p:6, row:6, col:14, state:"固態", uses:"汽車電瓶（鉛酸蓄電池）、醫院X光室防輻射鉛衣與鉛板、釣魚鉛錘。", fact:"原子序最大的穩定（非放射性）元素，密度高且能有效阻擋 X 光與伽馬射線。" },
+            { n:83, s:"Bi", zh:"鉍", zy:"ㄅㄧˋ", en:"Bismuth", m:"208.98", c:"post-transition", g:15, ga:"5A", p:6, row:6, col:15, state:"固態", uses:"腸胃止瀉藥（次水楊酸鉍）、無毒環保子彈與釣具、消防灑水器低熔點保險絲。", fact:"重金屬中極少數幾乎無毒的元素，實驗室結晶時會形成階梯狀且表面呈彩虹色澤的晶體。" },
+            { n:84, s:"Po", zh:"釙", zy:"ㄆㄛˋ", en:"Polonium", m:"[209]", c:"post-transition", g:16, ga:"6A", p:6, row:6, col:16, state:"固態", uses:"工業消除靜電刷、太空衛星熱電偶熱源。", fact:"居里夫婦於 1898 年發現的第一個放射性元素，居里夫人以祖國「波蘭（Poland）」命名。" },
+            { n:85, s:"At", zh:"砈", zy:"ㄜˋ", en:"Astatine", m:"[210]", c:"halogen", g:17, ga:"7A", p:6, row:6, col:17, state:"固態", uses:"前沿核子醫學「靶向阿爾法癌症治療」研究。", fact:"地球地殼中含量最稀少的自然元素，任何時刻全球地殼中的砈總量不到 1 克！" },
+            { n:86, s:"Rn", zh:"氡", zy:"ㄉㄨㄥ", en:"Radon", m:"[222]", c:"noble", g:18, ga:"8A", p:6, row:6, col:18, state:"氣態", uses:"地震水文前兆監測、地質水脈追蹤研究。", fact:"無色無味的放射性惰性氣體，由土壤岩石中的鈾衰變產生，密閉地下室需注意通風。" },
+            { n:87, s:"Fr", zh:"鍅", zy:"ㄈㄚˇ", en:"Francium", m:"[223]", c:"alkali", g:1, ga:"1A", p:7, row:7, col:1, state:"固態", uses:"基礎原子物理與量子光學科學研究。", fact:"半衰期最長只有 22 分鐘，極度不穩定，從未有人能收集到肉眼可見的純鍅塊。" },
+            { n:88, s:"Ra", zh:"鐳", zy:"ㄌㄟˊ", en:"Radium", m:"[226]", c:"alkaline", g:2, ga:"2A", p:7, row:7, col:2, state:"固態", uses:"早期夜光手錶塗料（現已停用）、部分骨骼轉移癌症的放射性治療（鐳-223）。", fact:"居里夫婦從數噸瀝青鈾礦中辛苦提煉出，在黑暗中會發出微弱的藍綠色螢光。" },
             // Actinides (Row 10 in layout)
-            { n:89, s:"Ac", zh:"錒", en:"Actinium", m:"[227]", c:"actinide", g:3, ga:"3B", p:7, row:10, col:3, state:"固態", uses:"中子源、癌症靶向放射性治療藥物（錒-225）。", fact:"錒系元素的首個元素，放射性極強，在黑暗中會使周圍空氣電離而發出淡藍光。" },
-            { n:90, s:"Th", zh:"釷", en:"Thorium", m:"232.04", c:"actinide", g:3, ga:"3B", p:7, row:10, col:4, state:"固態", uses:"次世代安全「釷基熔鹽核反應爐」潛力燃料、高耐溫鎂釷合金、氣燈紗罩。", fact:"地殼含量比鈾豐富約 3 倍，被科學界視為未來更安全、核廢料更少的潛力核能燃料。" },
-            { n:91, s:"Pa", zh:"鏷", en:"Protactinium", m:"231.04", c:"actinide", g:3, ga:"3B", p:7, row:10, col:5, state:"固態", uses:"海洋沈積物年代測定與基礎核物理研究。", fact:"極為稀有的放射性金屬，意為「錒的祖先」，因為它會衰變成錒。" },
-            { n:92, s:"U", zh:"鈾", en:"Uranium", m:"238.03", c:"actinide", g:3, ga:"3B", p:7, row:10, col:6, state:"固態", uses:"核能發電廠核分裂燃料（鈾-235）、貧鈾裝甲與船艦配重。", fact:"自然界中能大量開採的原子序最大元素，1公斤鈾-235裂變釋放的能量相當於 2,700 噸煤。" },
-            { n:93, s:"Np", zh:"錼", en:"Neptunium", m:"[237]", c:"actinide", g:3, ga:"3B", p:7, row:10, col:7, state:"固態", uses:"高能中子探測器、核反應爐副產物研究。", fact:"第一個被人類合成出來的「超鈾元素」（1940年），以太陽系第八顆行星「海王星」命名。" },
-            { n:94, s:"Pu", zh:"鈽", en:"Plutonium", m:"[244]", c:"actinide", g:3, ga:"3B", p:7, row:10, col:8, state:"固態", uses:"深空探測器（如航海家號、好奇號火星車）放射性同位素核電池燃料。", fact:"以冥王星（Pluto）命名，鈽-238 衰變產生的熱能為遠離太陽的太空船提供數十年電力。" },
-            { n:95, s:"Am", zh:"鋂", en:"Americium", m:"[243]", c:"actinide", g:3, ga:"3B", p:7, row:10, col:9, state:"固態", uses:"家用與建築物「離子式煙霧偵測器」核心感測元件。", fact:"你家天花板上的煙霧警報器裡可能就含有微量的鋂-241，當煙霧阻斷離子流就會鳴響！" },
-            { n:96, s:"Cm", zh:"鋦", en:"Curium", m:"[247]", c:"actinide", g:3, ga:"3B", p:7, row:10, col:10, state:"固態", uses:"火星探測車岩石成分分析儀（阿爾法粒子X射線光譜儀）放射源。", fact:"為紀念放射性研究先驅「居里夫婦（Pierre & Marie Curie）」而命名。" },
-            { n:97, s:"Bk", zh:"鉳", en:"Berkelium", m:"[247]", c:"actinide", g:3, ga:"3B", p:7, row:10, col:11, state:"固態", uses:"合成更重超重元素（如 117 號元素 Ts）的靶材。", fact:"1949 年在美國加州大學柏克萊分校（Berkeley）合成，因此以該城市命名。" },
-            { n:98, s:"Cf", zh:"鉲", en:"Californium", m:"[251]", c:"actinide", g:3, ga:"3B", p:7, row:10, col:12, state:"固態", uses:"核反應爐啟動中子源、機場爆炸物安檢儀、金礦與油井探測。", fact:"極強的中子發射源，1微克鉲-252 每分鐘能釋放超過一億個中子，造價極其昂貴。" },
-            { n:99, s:"Es", zh:"鑀", en:"Einsteinium", m:"[252]", c:"actinide", g:3, ga:"3B", p:7, row:10, col:13, state:"固態", uses:"合成超重元素（如 101 號元素 Md）與重離子物理實驗。", fact:"1952 年在首次氫彈試爆的殘骸塵埃中意外發現，為紀念物理學家愛因斯坦而命名。" },
-            { n:100, s:"Fm", zh:"鐨", en:"Fermium", m:"[257]", c:"actinide", g:3, ga:"3B", p:7, row:10, col:14, state:"固態", uses:"純科學研究（探討重原子核結構）。", fact:"同樣在氫彈試爆殘骸中發現，以建造世界首座核反應爐的物理學家費米（Fermi）命名。" },
-            { n:101, s:"Md", zh:"鍆", en:"Mendelevium", m:"[258]", c:"actinide", g:3, ga:"3B", p:7, row:10, col:15, state:"固態", uses:"重元素化學性質基礎研究。", fact:"為致敬元素週期表之父「門得列夫（Mendeleev）」而命名，每次合成僅能得到數個原子。" },
-            { n:102, s:"No", zh:"鍩", en:"Nobelium", m:"[259]", c:"actinide", g:3, ga:"3B", p:7, row:10, col:16, state:"固態", uses:"核物理與超重元素化學性質研究。", fact:"以諾貝爾獎創辦人阿爾弗雷德·諾貝爾（Alfred Nobel）命名。" },
-            { n:103, s:"Lr", zh:"鐒", en:"Lawrencium", m:"[266]", c:"actinide", g:3, ga:"3B", p:7, row:10, col:17, state:"固態", uses:"基礎核物理科學研究。", fact:"錒系元素的最後一位成員，以迴旋加速器發明人歐內斯特·勞倫斯（Lawrence）命名。" },
+            { n:89, s:"Ac", zh:"錒", zy:"ㄚ", en:"Actinium", m:"[227]", c:"actinide", g:3, ga:"3B", p:7, row:10, col:3, state:"固態", uses:"中子源、癌症靶向放射性治療藥物（錒-225）。", fact:"錒系元素的首個元素，放射性極強，在黑暗中會使周圍空氣電離而發出淡藍光。" },
+            { n:90, s:"Th", zh:"釷", zy:"ㄊㄨˇ", en:"Thorium", m:"232.04", c:"actinide", g:3, ga:"3B", p:7, row:10, col:4, state:"固態", uses:"次世代安全「釷基熔鹽核反應爐」潛力燃料、高耐溫鎂釷合金、氣燈紗罩。", fact:"地殼含量比鈾豐富約 3 倍，被科學界視為未來更安全、核廢料更少的潛力核能燃料。" },
+            { n:91, s:"Pa", zh:"鏷", zy:"ㄆㄨˊ", en:"Protactinium", m:"231.04", c:"actinide", g:3, ga:"3B", p:7, row:10, col:5, state:"固態", uses:"海洋沈積物年代測定與基礎核物理研究。", fact:"極為稀有的放射性金屬，意為「錒的祖先」，因為它會衰變成錒。" },
+            { n:92, s:"U", zh:"鈾", zy:"ㄧㄡˋ", en:"Uranium", m:"238.03", c:"actinide", g:3, ga:"3B", p:7, row:10, col:6, state:"固態", uses:"核能發電廠核分裂燃料（鈾-235）、貧鈾裝甲與船艦配重。", fact:"自然界中能大量開採的原子序最大元素，1公斤鈾-235裂變釋放的能量相當於 2,700 噸煤。" },
+            { n:93, s:"Np", zh:"錼", zy:"ㄋㄞˋ", en:"Neptunium", m:"[237]", c:"actinide", g:3, ga:"3B", p:7, row:10, col:7, state:"固態", uses:"高能中子探測器、核反應爐副產物研究。", fact:"第一個被人類合成出來的「超鈾元素」（1940年），以太陽系第八顆行星「海王星」命名。" },
+            { n:94, s:"Pu", zh:"鈽", zy:"ㄅㄨˋ", en:"Plutonium", m:"[244]", c:"actinide", g:3, ga:"3B", p:7, row:10, col:8, state:"固態", uses:"深空探測器（如航海家號、好奇號火星車）放射性同位素核電池燃料。", fact:"以冥王星（Pluto）命名，鈽-238 衰變產生的熱能為遠離太陽的太空船提供數十年電力。" },
+            { n:95, s:"Am", zh:"鋂", zy:"ㄇㄟˊ", en:"Americium", m:"[243]", c:"actinide", g:3, ga:"3B", p:7, row:10, col:9, state:"固態", uses:"家用與建築物「離子式煙霧偵測器」核心感測元件。", fact:"你家天花板上的煙霧警報器裡可能就含有微量的鋂-241，當煙霧阻斷離子流就會鳴響！" },
+            { n:96, s:"Cm", zh:"鋦", zy:"ㄐㄩˊ", en:"Curium", m:"[247]", c:"actinide", g:3, ga:"3B", p:7, row:10, col:10, state:"固態", uses:"火星探測車岩石成分分析儀（阿爾法粒子X射線光譜儀）放射源。", fact:"為紀念放射性研究先驅「居里夫婦（Pierre & Marie Curie）」而命名。" },
+            { n:97, s:"Bk", zh:"鉳", zy:"ㄅㄟˇ", en:"Berkelium", m:"[247]", c:"actinide", g:3, ga:"3B", p:7, row:10, col:11, state:"固態", uses:"合成更重超重元素（如 117 號元素 Ts）的靶材。", fact:"1949 年在美國加州大學柏克萊分校（Berkeley）合成，因此以該城市命名。" },
+            { n:98, s:"Cf", zh:"鉲", zy:"ㄎㄚˇ", en:"Californium", m:"[251]", c:"actinide", g:3, ga:"3B", p:7, row:10, col:12, state:"固態", uses:"核反應爐啟動中子源、機場爆炸物安檢儀、金礦與油井探測。", fact:"極強的中子發射源，1微克鉲-252 每分鐘能釋放超過一億個中子，造價極其昂貴。" },
+            { n:99, s:"Es", zh:"鑀", zy:"ㄞˋ", en:"Einsteinium", m:"[252]", c:"actinide", g:3, ga:"3B", p:7, row:10, col:13, state:"固態", uses:"合成超重元素（如 101 號元素 Md）與重離子物理實驗。", fact:"1952 年在首次氫彈試爆的殘骸塵埃中意外發現，為紀念物理學家愛因斯坦而命名。" },
+            { n:100, s:"Fm", zh:"鐨", zy:"ㄈㄟˋ", en:"Fermium", m:"[257]", c:"actinide", g:3, ga:"3B", p:7, row:10, col:14, state:"固態", uses:"純科學研究（探討重原子核結構）。", fact:"同樣在氫彈試爆殘骸中發現，以建造世界首座核反應爐的物理學家費米（Fermi）命名。" },
+            { n:101, s:"Md", zh:"鍆", zy:"ㄇㄣˊ", en:"Mendelevium", m:"[258]", c:"actinide", g:3, ga:"3B", p:7, row:10, col:15, state:"固態", uses:"重元素化學性質基礎研究。", fact:"為致敬元素週期表之父「門得列夫（Mendeleev）」而命名，每次合成僅能得到數個原子。" },
+            { n:102, s:"No", zh:"鍩", zy:"ㄋㄨㄛˋ", en:"Nobelium", m:"[259]", c:"actinide", g:3, ga:"3B", p:7, row:10, col:16, state:"固態", uses:"核物理與超重元素化學性質研究。", fact:"以諾貝爾獎創辦人阿爾弗雷德·諾貝爾（Alfred Nobel）命名。" },
+            { n:103, s:"Lr", zh:"鐒", zy:"ㄌㄠˊ", en:"Lawrencium", m:"[266]", c:"actinide", g:3, ga:"3B", p:7, row:10, col:17, state:"固態", uses:"基礎核物理科學研究。", fact:"錒系元素的最後一位成員，以迴旋加速器發明人歐內斯特·勞倫斯（Lawrence）命名。" },
             // Back to Period 7 Superheavy Elements (Cols 4-18)
-            { n:104, s:"Rf", zh:"鑪", en:"Rutherfordium", m:"[267]", c:"transition", g:4, ga:"4B", p:7, row:7, col:4, state:"固態", uses:"僅供粒子加速器核物理研究。", fact:"第一個「超錒系元素」，以發現原子核的物理學家盧瑟福（Rutherford）命名。" },
-            { n:105, s:"Db", zh:"𨧀", en:"Dubnium", m:"[268]", c:"transition", g:5, ga:"5B", p:7, row:7, col:5, state:"固態", uses:"僅供粒子加速器核物理研究。", fact:"以俄羅斯核物理研究重鎮「杜布納（Dubna）」命名。" },
-            { n:106, s:"Sg", zh:"𨭎", en:"Seaborgium", m:"[269]", c:"transition", g:6, ga:"6B", p:7, row:7, col:6, state:"固態", uses:"僅供粒子加速器核物理研究。", fact:"歷史上第一個以「當時仍在世的科學家」（核化學家西博格 Seaborg）命名的元素。" },
-            { n:107, s:"Bh", zh:"𨨏", en:"Bohrium", m:"[270]", c:"transition", g:7, ga:"7B", p:7, row:7, col:7, state:"固態", uses:"僅供粒子加速器核物理研究。", fact:"以提出原子量子模型的丹麥物理學家尼爾斯·波耳（Niels Bohr）命名。" },
-            { n:108, s:"Hs", zh:"𨭆", en:"Hassium", m:"[277]", c:"transition", g:8, ga:"8B", p:7, row:7, col:8, state:"固態", uses:"僅供粒子加速器核物理研究。", fact:"在德國達姆施塔特重離子研究所合成，以所在的德國「黑森邦（Hesse）」命名。" },
-            { n:109, s:"Mt", zh:"䥑", en:"Meitnerium", m:"[278]", c:"transition", g:9, ga:"8B", p:7, row:7, col:9, state:"固態", uses:"僅供粒子加速器核物理研究。", fact:"為紀念發現核分裂理論的奧地利女物理學家莉澤·邁特納（Lise Meitner）而命名。" },
-            { n:110, s:"Ds", zh:"鐽", en:"Darmstadtium", m:"[281]", c:"transition", g:10, ga:"8B", p:7, row:7, col:10, state:"固態", uses:"僅供粒子加速器核物理研究。", fact:"1994 年在德國達姆施塔特（Darmstadt）合成，以該城市命名。" },
-            { n:111, s:"Rg", zh:"錀", en:"Roentgenium", m:"[282]", c:"transition", g:11, ga:"1B", p:7, row:7, col:11, state:"固態", uses:"僅供粒子加速器核物理研究。", fact:"以發現 X 射線並獲得首屆諾貝爾物理學獎的倫琴（Röntgen）命名。" },
-            { n:112, s:"Cn", zh:"鎶", en:"Copernicium", m:"[285]", c:"transition", g:12, ga:"2B", p:7, row:7, col:12, state:"未知", uses:"僅供粒子加速器核物理研究。", fact:"以提出日心說的天文學家哥白尼（Copernicus）命名，科學家推測它常溫下可能是氣態或揮發性液體。" },
-            { n:113, s:"Nh", zh:"鉨", en:"Nihonium", m:"[286]", c:"post-transition", g:13, ga:"3A", p:7, row:7, col:13, state:"固態", uses:"僅供粒子加速器核物理研究。", fact:"亞洲科學家（日本理化學研究所）發現並命名的第一個元素，源自日本的日文發音 Nihon。" },
-            { n:114, s:"Fl", zh:"鈇", en:"Flerovium", m:"[289]", c:"post-transition", g:14, ga:"4A", p:7, row:7, col:14, state:"固態", uses:"僅供粒子加速器核物理研究。", fact:"以蘇聯核物理學家弗列羅夫（Flerov）命名，科學家推測它位於核物理「穩定島」邊緣。" },
-            { n:115, s:"Mc", zh:"鏌", en:"Moscovium", m:"[290]", c:"post-transition", g:15, ga:"5A", p:7, row:7, col:15, state:"固態", uses:"僅供粒子加速器核物理研究。", fact:"由美俄科研團隊合作發現，以杜布納研究所所在的「莫斯科州（Moscow）」命名。" },
-            { n:116, s:"Lv", zh:"鉝", en:"Livermorium", m:"[293]", c:"post-transition", g:16, ga:"6A", p:7, row:7, col:16, state:"固態", uses:"僅供粒子加速器核物理研究。", fact:"以美國勞倫斯利弗莫爾國家實驗室（Livermore）命名，半衰期僅數十毫秒。" },
-            { n:117, s:"Ts", zh:"鿬", en:"Tennessine", m:"[294]", c:"halogen", g:17, ga:"7A", p:7, row:7, col:17, state:"固態", uses:"僅供粒子加速器核物理研究。", fact:"以美國橡樹嶺國家實驗室所在的「田納西州（Tennessee）」命名，是目前倒數第二個發現的元素。" },
-            { n:118, s:"Og", zh:"鿫", en:"Oganesson", m:"[294]", c:"noble", g:18, ga:"8A", p:7, row:7, col:18, state:"未知", uses:"僅供粒子加速器核物理研究。", fact:"目前週期表最後一個元素！以超重元素合成大師奧加涅相（Oganessian）命名，推測常溫下可能是固體。" }
+            { n:104, s:"Rf", zh:"鑪", zy:"ㄌㄨˊ", en:"Rutherfordium", m:"[267]", c:"transition", g:4, ga:"4B", p:7, row:7, col:4, state:"固態", uses:"僅供粒子加速器核物理研究。", fact:"第一個「超錒系元素」，以發現原子核的物理學家盧瑟福（Rutherford）命名。" },
+            { n:105, s:"Db", zh:"𨧀", zy:"ㄉㄨˋ", en:"Dubnium", m:"[268]", c:"transition", g:5, ga:"5B", p:7, row:7, col:5, state:"固態", uses:"僅供粒子加速器核物理研究。", fact:"以俄羅斯核物理研究重鎮「杜布納（Dubna）」命名。" },
+            { n:106, s:"Sg", zh:"𨭎", zy:"ㄒㄧˇ", en:"Seaborgium", m:"[269]", c:"transition", g:6, ga:"6B", p:7, row:7, col:6, state:"固態", uses:"僅供粒子加速器核物理研究。", fact:"歷史上第一個以「當時仍在世的科學家」（核化學家西博格 Seaborg）命名的元素。" },
+            { n:107, s:"Bh", zh:"𨨏", zy:"ㄅㄛ", en:"Bohrium", m:"[270]", c:"transition", g:7, ga:"7B", p:7, row:7, col:7, state:"固態", uses:"僅供粒子加速器核物理研究。", fact:"以提出原子量子模型的丹麥物理學家尼爾斯·波耳（Niels Bohr）命名。" },
+            { n:108, s:"Hs", zh:"𨭆", zy:"ㄏㄟ", en:"Hassium", m:"[277]", c:"transition", g:8, ga:"8B", p:7, row:7, col:8, state:"固態", uses:"僅供粒子加速器核物理研究。", fact:"在德國達姆施塔特重離子研究所合成，以所在的德國「黑森邦（Hesse）」命名。" },
+            { n:109, s:"Mt", zh:"䥑", zy:"ㄇㄞˋ", en:"Meitnerium", m:"[278]", c:"transition", g:9, ga:"8B", p:7, row:7, col:9, state:"固態", uses:"僅供粒子加速器核物理研究。", fact:"為紀念發現核分裂理論的奧地利女物理學家莉澤·邁特納（Lise Meitner）而命名。" },
+            { n:110, s:"Ds", zh:"鐽", zy:"ㄉㄚˊ", en:"Darmstadtium", m:"[281]", c:"transition", g:10, ga:"8B", p:7, row:7, col:10, state:"固態", uses:"僅供粒子加速器核物理研究。", fact:"1994 年在德國達姆施塔特（Darmstadt）合成，以該城市命名。" },
+            { n:111, s:"Rg", zh:"錀", zy:"ㄌㄨㄣˊ", en:"Roentgenium", m:"[282]", c:"transition", g:11, ga:"1B", p:7, row:7, col:11, state:"固態", uses:"僅供粒子加速器核物理研究。", fact:"以發現 X 射線並獲得首屆諾貝爾物理學獎的倫琴（Röntgen）命名。" },
+            { n:112, s:"Cn", zh:"鎶", zy:"ㄍㄜ", en:"Copernicium", m:"[285]", c:"transition", g:12, ga:"2B", p:7, row:7, col:12, state:"未知", uses:"僅供粒子加速器核物理研究。", fact:"以提出日心說的天文學家哥白尼（Copernicus）命名，科學家推測它常溫下可能是氣態或揮發性液體。" },
+            { n:113, s:"Nh", zh:"鉨", zy:"ㄋㄧˇ", en:"Nihonium", m:"[286]", c:"post-transition", g:13, ga:"3A", p:7, row:7, col:13, state:"固態", uses:"僅供粒子加速器核物理研究。", fact:"亞洲科學家（日本理化學研究所）發現並命名的第一個元素，源自日本的日文發音 Nihon。" },
+            { n:114, s:"Fl", zh:"鈇", zy:"ㄈㄨ", en:"Flerovium", m:"[289]", c:"post-transition", g:14, ga:"4A", p:7, row:7, col:14, state:"固態", uses:"僅供粒子加速器核物理研究。", fact:"以蘇聯核物理學家弗列羅夫（Flerov）命名，科學家推測它位於核物理「穩定島」邊緣。" },
+            { n:115, s:"Mc", zh:"鏌", zy:"ㄇㄛˋ", en:"Moscovium", m:"[290]", c:"post-transition", g:15, ga:"5A", p:7, row:7, col:15, state:"固態", uses:"僅供粒子加速器核物理研究。", fact:"由美俄科研團隊合作發現，以杜布納研究所所在的「莫斯科州（Moscow）」命名。" },
+            { n:116, s:"Lv", zh:"鉝", zy:"ㄌㄧˋ", en:"Livermorium", m:"[293]", c:"post-transition", g:16, ga:"6A", p:7, row:7, col:16, state:"固態", uses:"僅供粒子加速器核物理研究。", fact:"以美國勞倫斯利弗莫爾國家實驗室（Livermore）命名，半衰期僅數十毫秒。" },
+            { n:117, s:"Ts", zh:"鿬", zy:"ㄊㄧㄢˊ", en:"Tennessine", m:"[294]", c:"halogen", g:17, ga:"7A", p:7, row:7, col:17, state:"固態", uses:"僅供粒子加速器核物理研究。", fact:"以美國橡樹嶺國家實驗室所在的「田納西州（Tennessee）」命名，是目前倒數第二個發現的元素。" },
+            { n:118, s:"Og", zh:"鿫", zy:"ㄠˋ", en:"Oganesson", m:"[294]", c:"noble", g:18, ga:"8A", p:7, row:7, col:18, state:"未知", uses:"僅供粒子加速器核物理研究。", fact:"目前週期表最後一個元素！以超重元素合成大師奧加涅相（Oganessian）命名，推測常溫下可能是固體。" }
         ];
 
         /**
@@ -1059,13 +1062,16 @@
                 const card = document.createElement('button');
                 card.id = `exp-el-${el.n}`;
                 card.dataset.cat = el.c;
-                card.dataset.search = `${el.n} ${el.s.toLowerCase()} ${el.zh} ${el.en.toLowerCase()}`;
+                card.dataset.search = `${el.n} ${el.s.toLowerCase()} ${el.zh} ${el.zy} ${el.en.toLowerCase()}`;
                 card.className = `element-card rounded-lg border ${cat.bg} ${cat.border} ${cat.text} p-1 flex flex-col justify-between items-center text-center shadow-xs cursor-pointer focus:outline-none focus:ring-2 focus:ring-indigo-600`;
 
                 card.innerHTML = `
                     <span class="text-[9px] sm:text-[10px] font-bold leading-none self-start opacity-75">${el.n}</span>
                     <span class="text-sm sm:text-base font-black leading-none tracking-tight">${el.s}</span>
-                    <span class="text-[10px] sm:text-[11px] font-bold leading-none truncate w-full">${el.zh}</span>
+                    <div class="w-full leading-tight">
+                        <span class="text-[10px] sm:text-[11px] font-bold block truncate">${el.zh}</span>
+                        <span class="text-[8px] sm:text-[9px] font-medium opacity-75 block truncate leading-none">${el.zy}</span>
+                    </div>
                 `;
 
                 card.onclick = () => openElementModal(idx);
@@ -1145,6 +1151,7 @@
             document.getElementById('modal-atomic-num').textContent = el.n;
             document.getElementById('modal-symbol').textContent = el.s;
             document.getElementById('modal-zh-name').textContent = el.zh;
+            document.getElementById('modal-zhuyin').textContent = el.zy;
             document.getElementById('modal-category-badge').textContent = cat.name;
             document.getElementById('modal-en-name').textContent = `${el.en} • 原子量 ${el.m}`;
             document.getElementById('modal-period-group').textContent = `第 ${el.p} 週期 • ${el.ga} 族`;
@@ -1323,11 +1330,12 @@
                 document.getElementById('fc-front-sub').textContent = el.en;
             } else {
                 document.getElementById('fc-front-main').textContent = el.zh;
-                document.getElementById('fc-front-sub').textContent = `原子序 ${el.n}`;
+                document.getElementById('fc-front-sub').textContent = `${el.zy} • 原子序 ${el.n}`;
             }
 
             // Back Face
             document.getElementById('fc-back-title').textContent = el.zh;
+            document.getElementById('fc-back-zhuyin').textContent = el.zy;
             document.getElementById('fc-back-symbol').textContent = `(${el.s} / ${el.en})`;
             document.getElementById('fc-back-num').textContent = `原子序 ${el.n}`;
             document.getElementById('fc-back-mass').textContent = `原子量 ${el.m}`;
@@ -1393,6 +1401,7 @@
 
             const badge = document.getElementById('quiz-q-badge');
             const promptEl = document.getElementById('quiz-prompt');
+            const zhuyinHintEl = document.getElementById('quiz-zhuyin-hint');
             const subpromptEl = document.getElementById('quiz-subprompt');
             const inputEl = document.getElementById('quiz-input');
             const submitBtn = document.getElementById('quiz-submit-btn');
@@ -1404,10 +1413,13 @@
             if (currentQuizDirection === 'sym2zh') {
                 badge.textContent = '題目類型：看代號 ➔ 輸入中文名稱';
                 promptEl.textContent = candidate.s;
+                zhuyinHintEl.classList.add('hidden');
                 inputEl.placeholder = '請輸入繁體中文名稱（例如：氫）';
             } else {
                 badge.textContent = '題目類型：看中文 ➔ 輸入元素代號';
                 promptEl.textContent = candidate.zh;
+                zhuyinHintEl.textContent = candidate.zy;
+                zhuyinHintEl.classList.remove('hidden');
                 inputEl.placeholder = '請輸入英文元素代號（例如：H 或 He）';
             }
 
@@ -1465,7 +1477,7 @@
                     <div class="font-black text-base flex items-center gap-2 text-emerald-700">
                         <i class="fa-solid fa-circle-check"></i> 太棒了，答對了！
                     </div>
-                    <p class="text-sm mt-1"><strong>${el.n}. ${el.zh} (${el.s})</strong> — ${el.uses}</p>
+                    <p class="text-sm mt-1"><strong>${el.n}. ${el.zh}（${el.zy}）(${el.s})</strong> — ${el.uses}</p>
                 `;
             } else {
                 quizStats.streak = 0;
@@ -1474,12 +1486,12 @@
 
                 inputEl.className = 'w-full text-center text-xl sm:text-2xl font-bold py-3.5 px-4 bg-rose-50 border-2 border-rose-500 text-rose-800 rounded-2xl transition';
                 feedbackEl.className = 'rounded-2xl p-4 text-left bg-rose-50 border border-rose-200 text-rose-900';
-                const correctAnsText = currentQuizDirection === 'sym2zh' ? el.zh : el.s;
+                const correctAnsText = currentQuizDirection === 'sym2zh' ? `${el.zh}（${el.zy}）` : el.s;
                 feedbackEl.innerHTML = `
                     <div class="font-black text-base flex items-center gap-2 text-rose-700">
                         <i class="fa-solid fa-circle-xmark"></i> 答錯囉！正確答案是：<span class="underline text-lg">${correctAnsText}</span>
                     </div>
-                    <p class="text-sm mt-1"><strong>${el.n}. ${el.zh} (${el.s})</strong> — ${el.uses}</p>
+                    <p class="text-sm mt-1"><strong>${el.n}. ${el.zh}（${el.zy}）(${el.s})</strong> — ${el.uses}</p>
                 `;
             }
 
@@ -1505,7 +1517,7 @@
             feedbackEl.classList.remove('hidden');
             feedbackEl.className = 'rounded-2xl p-4 text-left bg-amber-50 border border-amber-200 text-amber-900';
             feedbackEl.innerHTML = `
-                <div class="font-bold text-sm text-amber-800">已跳過本題，答案為：<strong>${el.zh} (${el.s})</strong></div>
+                <div class="font-bold text-sm text-amber-800">已跳過本題，答案為：<strong>${el.zh}（${el.zy}）(${el.s})</strong></div>
                 <p class="text-xs mt-1">${el.uses}</p>
             `;
 
