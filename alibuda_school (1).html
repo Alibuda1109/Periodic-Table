@@ -1,0 +1,1748 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Alibuda School 元素週期表</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Noto Sans TC & Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+    <!-- Font Awesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body {
+            font-family: 'Inter', 'Noto Sans TC', sans-serif;
+            background-color: #f8fafc;
+            color: #1e293b;
+        }
+
+        /* 18-Column Periodic Table Grid */
+        .ptable-grid {
+            display: grid;
+            grid-template-columns: repeat(18, minmax(46px, 1fr));
+            gap: 4px;
+        }
+
+        @media (min-width: 1024px) {
+            .ptable-grid {
+                grid-template-columns: repeat(18, minmax(54px, 1fr));
+                gap: 5px;
+            }
+        }
+
+        .element-card {
+            aspect-ratio: 1 / 1.12;
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+            user-select: none;
+        }
+
+        .element-card:hover {
+            transform: scale(1.12);
+            z-index: 20;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.15), 0 4px 6px -2px rgba(0, 0, 0, 0.1);
+        }
+
+        /* 3D Flashcard Flip Animation */
+        .perspective-1000 {
+            perspective: 1000px;
+        }
+        .transform-style-3d {
+            transform-style: preserve-3d;
+            transition: transform 0.6s cubic-bezier(0.4, 0.2, 0.2, 1);
+        }
+        .rotate-y-180 {
+            transform: rotateY(180deg);
+        }
+        .backface-hidden {
+            backface-visibility: hidden;
+            -webkit-backface-visibility: hidden;
+        }
+
+        /* Custom Scrollbar for Table on Small Screens */
+        .table-scroll::-webkit-scrollbar {
+            height: 8px;
+        }
+        .table-scroll::-webkit-scrollbar-track {
+            background: #e2e8f0;
+            border-radius: 4px;
+        }
+        .table-scroll::-webkit-scrollbar-thumb {
+            background: #94a3b8;
+            border-radius: 4px;
+        }
+        .table-scroll::-webkit-scrollbar-thumb:hover {
+            background: #64748b;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- Top Navigation Bar -->
+    <header class="bg-gradient-to-r from-indigo-700 via-blue-700 to-cyan-600 text-white shadow-lg sticky top-0 z-40">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between py-3 gap-3">
+                <!-- Brand -->
+                <div class="flex items-center space-x-3">
+                    <div class="w-10 h-10 bg-white/20 backdrop-blur-sm rounded-xl flex items-center justify-center text-white font-black text-xl border border-white/30 shadow-inner">
+                        <i class="fa-solid fa-atom"></i>
+                    </div>
+                    <div>
+                        <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight flex items-center gap-2">
+                            Alibuda School <span class="bg-amber-400 text-slate-900 text-xs sm:text-sm px-2.5 py-0.5 rounded-full font-bold shadow-sm">元素週期表</span>
+                        </h1>
+                        <p class="text-xs text-blue-100 hidden sm:block">互動式化學元素學習、記憶與測驗平台</p>
+                    </div>
+                </div>
+
+                <!-- Navigation Tabs -->
+                <nav class="flex flex-wrap gap-1.5 sm:gap-2 bg-black/15 p-1.5 rounded-xl backdrop-blur-sm">
+                    <button onclick="switchTab('explorer')" id="tab-explorer" class="nav-btn active flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs sm:text-sm font-bold transition bg-white text-indigo-700 shadow">
+                        <i class="fa-solid fa-table-cells"></i>
+                        <span>元素週期表介紹</span>
+                    </button>
+                    <button onclick="switchTab('flashcards')" id="tab-flashcards" class="nav-btn flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs sm:text-sm font-bold transition text-white hover:bg-white/15">
+                        <i class="fa-solid fa-clone"></i>
+                        <span>翻翻卡</span>
+                    </button>
+                    <button onclick="switchTab('quiz')" id="tab-quiz" class="nav-btn flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs sm:text-sm font-bold transition text-white hover:bg-white/15">
+                        <i class="fa-solid fa-keyboard"></i>
+                        <span>隨機抽考</span>
+                    </button>
+                    <button onclick="switchTab('fill')" id="tab-fill" class="nav-btn flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs sm:text-sm font-bold transition text-white hover:bg-white/15">
+                        <i class="fa-solid fa-pen-to-square"></i>
+                        <span>完成週期表</span>
+                    </button>
+                </nav>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Container -->
+    <main class="flex-grow max-w-7xl w-full mx-auto px-3 sm:px-6 lg:px-8 py-6">
+
+        <!-- ==========================================
+             PAGE 1: 元素週期表介紹 (Periodic Table Explorer)
+             ========================================== -->
+        <section id="page-explorer" class="page-section space-y-5">
+            <!-- Header & Search/Filter Bar -->
+            <div class="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-200 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                <div>
+                    <h2 class="text-lg sm:text-xl font-bold text-slate-800 flex items-center gap-2">
+                        <i class="fa-solid fa-magnifying-glass-chart text-indigo-600"></i>
+                        元素週期表互動探索
+                    </h2>
+                    <p class="text-sm text-slate-500 mt-0.5">點擊任意元素方塊，即可查看該元素的真實外觀圖片、中英文名稱、原子量與生活用途。</p>
+                </div>
+                <div class="flex flex-wrap items-center gap-2">
+                    <div class="relative flex-grow sm:flex-grow-0">
+                        <i class="fa-solid fa-search absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
+                        <input type="text" id="explorer-search" oninput="filterExplorerTable()" placeholder="搜尋名稱、代號或原子序..." class="w-full sm:w-60 pl-9 pr-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                    </div>
+                    <button onclick="resetExplorerFilter()" class="px-3 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-sm font-medium transition">
+                        顯示全部
+                    </button>
+                </div>
+            </div>
+
+            <!-- Category Legend -->
+            <div class="bg-white rounded-2xl p-3.5 shadow-sm border border-slate-200">
+                <div class="flex flex-wrap items-center gap-2 text-xs font-medium" id="category-legend">
+                    <!-- Populated by JS -->
+                </div>
+            </div>
+
+            <!-- Periodic Table Wrapper -->
+            <div class="bg-white rounded-2xl p-3 sm:p-5 shadow-sm border border-slate-200 overflow-x-auto table-scroll">
+                <div class="min-w-[920px]">
+                    <!-- Group Labels (1A - 8A) -->
+                    <div class="grid grid-cols-18 gap-1 mb-1.5 text-center text-[11px] font-bold text-slate-500" style="display: grid; grid-template-columns: repeat(18, minmax(46px, 1fr));">
+                        <div>1<br><span class="text-indigo-600">1A</span></div>
+                        <div>2<br><span class="text-indigo-600">2A</span></div>
+                        <div>3<br>3B</div>
+                        <div>4<br>4B</div>
+                        <div>5<br>5B</div>
+                        <div>6<br>6B</div>
+                        <div>7<br>7B</div>
+                        <div>8<br>8B</div>
+                        <div>9<br>8B</div>
+                        <div>10<br>8B</div>
+                        <div>11<br>1B</div>
+                        <div>12<br>2B</div>
+                        <div>13<br><span class="text-indigo-600">3A</span></div>
+                        <div>14<br><span class="text-indigo-600">4A</span></div>
+                        <div>15<br><span class="text-indigo-600">5A</span></div>
+                        <div>16<br><span class="text-indigo-600">6A</span></div>
+                        <div>17<br><span class="text-indigo-600">7A</span></div>
+                        <div>18<br><span class="text-indigo-600">8A</span></div>
+                    </div>
+
+                    <!-- Main 1-7 Periods Grid -->
+                    <div id="explorer-main-grid" class="ptable-grid"></div>
+
+                    <!-- Lanthanides & Actinides Grid -->
+                    <div class="mt-4 pt-3 border-t border-dashed border-slate-200">
+                        <div id="explorer-fblock-grid" class="ptable-grid"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==========================================
+             PAGE 2: 翻翻卡 (Flashcards)
+             ========================================== -->
+        <section id="page-flashcards" class="page-section hidden space-y-6">
+            <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                    <div>
+                        <h2 class="text-xl font-bold text-slate-800 flex items-center gap-2">
+                            <i class="fa-solid fa-clone text-indigo-600"></i>
+                            元素記憶翻翻卡
+                        </h2>
+                        <p class="text-sm text-slate-500 mt-0.5">選擇想練習的族別或範圍，點擊卡片翻面記憶中文名稱、代號與用途！</p>
+                    </div>
+
+                    <!-- Controls -->
+                    <div class="flex flex-wrap items-center gap-3">
+                        <div class="flex items-center gap-2">
+                            <label for="fc-scope" class="text-sm font-bold text-slate-700">練習範圍：</label>
+                            <select id="fc-scope" onchange="initFlashcards()" class="bg-slate-50 border border-slate-300 text-slate-800 text-sm rounded-xl px-3 py-2 font-medium focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+                                <!-- Options populated by JS -->
+                            </select>
+                        </div>
+                        <button onclick="toggleFlashcardFrontMode()" id="fc-mode-btn" class="px-3.5 py-2 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 rounded-xl text-sm font-bold transition flex items-center gap-1.5">
+                            <i class="fa-solid fa-repeat"></i>
+                            <span>正面：代號</span>
+                        </button>
+                        <button onclick="shuffleFlashcards()" class="px-3.5 py-2 bg-amber-50 hover:bg-amber-100 text-amber-700 border border-amber-200 rounded-xl text-sm font-bold transition flex items-center gap-1.5">
+                            <i class="fa-solid fa-shuffle"></i>
+                            <span>隨機洗牌</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Flashcard Display Area -->
+            <div class="flex flex-col items-center justify-center py-4">
+                <!-- Progress Pill -->
+                <div class="mb-4 flex items-center gap-3">
+                    <span id="fc-counter" class="bg-slate-800 text-white text-xs font-bold px-4 py-1.5 rounded-full shadow-sm">
+                        第 1 / 118 張
+                    </span>
+                    <span id="fc-group-badge" class="bg-indigo-100 text-indigo-800 text-xs font-bold px-3 py-1.5 rounded-full">
+                        1A 族
+                    </span>
+                </div>
+
+                <!-- 3D Card -->
+                <div class="w-full max-w-md h-80 sm:h-96 perspective-1000 cursor-pointer" onclick="flipCard()">
+                    <div id="fc-card-inner" class="relative w-full h-full transform-style-3d shadow-xl rounded-3xl">
+                        <!-- Front Face -->
+                        <div id="fc-front" class="absolute inset-0 backface-hidden rounded-3xl p-6 sm:p-8 flex flex-col justify-between border-2 bg-white">
+                            <div class="flex justify-between items-start">
+                                <span id="fc-front-num" class="text-2xl sm:text-3xl font-black opacity-75">1</span>
+                                <span id="fc-front-cat" class="text-xs font-bold px-3 py-1 rounded-full bg-white/80 shadow-sm">非金屬</span>
+                            </div>
+                            <div class="text-center my-auto">
+                                <div id="fc-front-main" class="text-7xl sm:text-8xl font-black tracking-tight">H</div>
+                                <div id="fc-front-sub" class="text-sm sm:text-base font-medium opacity-75 mt-2">Hydrogen</div>
+                            </div>
+                            <div class="text-center text-xs font-semibold opacity-60 flex items-center justify-center gap-1.5">
+                                <i class="fa-solid fa-hand-pointer"></i> 點擊卡片翻面查看詳情
+                            </div>
+                        </div>
+
+                        <!-- Back Face -->
+                        <div id="fc-back" class="absolute inset-0 backface-hidden rotate-y-180 rounded-3xl p-6 sm:p-8 flex flex-col justify-between bg-slate-900 text-white border-2 border-slate-700">
+                            <div class="flex justify-between items-center border-b border-slate-700 pb-3">
+                                <div>
+                                    <span id="fc-back-title" class="text-3xl sm:text-4xl font-black text-amber-400">氫</span>
+                                    <span id="fc-back-symbol" class="text-xl font-bold text-slate-300 ml-2">(H)</span>
+                                </div>
+                                <div class="text-right">
+                                    <div id="fc-back-num" class="text-sm font-bold text-slate-400">原子序 1</div>
+                                    <div id="fc-back-mass" class="text-xs text-slate-400">原子量 1.008</div>
+                                </div>
+                            </div>
+
+                            <div class="my-auto space-y-3 overflow-y-auto py-2">
+                                <div>
+                                    <span class="text-xs font-bold uppercase tracking-wider text-cyan-400 block mb-1">分類與位置</span>
+                                    <p id="fc-back-pos" class="text-sm text-slate-200">第 1 週期 • 1A 族 • 非金屬</p>
+                                </div>
+                                <div>
+                                    <span class="text-xs font-bold uppercase tracking-wider text-emerald-400 block mb-1">常見用途與特性</span>
+                                    <p id="fc-back-uses" class="text-sm sm:text-base text-slate-100 leading-relaxed">火箭燃料、製造氨氣（哈伯法）、未來潔淨能源（氫燃料電池）。</p>
+                                </div>
+                            </div>
+
+                            <div class="text-center text-xs text-slate-400 pt-2 border-t border-slate-800">
+                                點擊再次翻回正面
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Navigation Buttons -->
+                <div class="flex items-center gap-4 mt-6">
+                    <button onclick="prevFlashcard()" class="px-5 py-3 bg-white hover:bg-slate-100 text-slate-800 border border-slate-300 rounded-2xl font-bold shadow-sm transition flex items-center gap-2 active:scale-95">
+                        <i class="fa-solid fa-arrow-left"></i>
+                        <span>上一張</span>
+                    </button>
+                    <button onclick="flipCard()" class="px-6 py-3 bg-indigo-600 hover:bg-indigo-700 text-white rounded-2xl font-bold shadow-md transition flex items-center gap-2 active:scale-95">
+                        <i class="fa-solid fa-rotate"></i>
+                        <span>翻面</span>
+                    </button>
+                    <button onclick="nextFlashcard()" class="px-5 py-3 bg-white hover:bg-slate-100 text-slate-800 border border-slate-300 rounded-2xl font-bold shadow-sm transition flex items-center gap-2 active:scale-95">
+                        <span>下一張</span>
+                        <i class="fa-solid fa-arrow-right"></i>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==========================================
+             PAGE 3: 隨機抽考 (Random Quiz - Input Mode)
+             ========================================== -->
+        <section id="page-quiz" class="page-section hidden space-y-6">
+            <!-- Quiz Settings Bar -->
+            <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200">
+                <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                    <div>
+                        <h2 class="text-xl font-bold text-slate-800 flex items-center gap-2">
+                            <i class="fa-solid fa-keyboard text-indigo-600"></i>
+                            元素隨機抽考（輸入測驗）
+                        </h2>
+                        <p class="text-sm text-slate-500 mt-0.5">選擇抽考範圍與出題方式，直接輸入正確的中文名稱或元素代號！</p>
+                    </div>
+
+                    <div class="flex flex-wrap items-center gap-3">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-500 mb-1">抽考範圍</label>
+                            <select id="quiz-scope" onchange="startQuiz()" class="bg-slate-50 border border-slate-300 text-slate-800 text-sm rounded-xl px-3 py-2 font-medium focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+                                <!-- Options populated by JS -->
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-500 mb-1">測驗模式</label>
+                            <select id="quiz-mode" onchange="startQuiz()" class="bg-slate-50 border border-slate-300 text-slate-800 text-sm rounded-xl px-3 py-2 font-medium focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+                                <option value="sym2zh">看代號 ➔ 輸入中文</option>
+                                <option value="zh2sym">看中文 ➔ 輸入代號</option>
+                                <option value="mixed">混合隨機抽考</option>
+                            </select>
+                        </div>
+                        <div class="self-end">
+                            <button onclick="startQuiz()" class="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-sm font-bold shadow-sm transition flex items-center gap-1.5">
+                                <i class="fa-solid fa-rotate-right"></i>
+                                <span>重新開始</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Score & Streak Dashboard -->
+            <div class="grid grid-cols-3 gap-3 sm:gap-4 max-w-2xl mx-auto">
+                <div class="bg-white p-3.5 rounded-2xl border border-slate-200 shadow-sm text-center">
+                    <div class="text-xs font-bold text-slate-400">答對題數</div>
+                    <div id="quiz-score" class="text-2xl sm:text-3xl font-black text-emerald-600 mt-0.5">0 / 0</div>
+                </div>
+                <div class="bg-white p-3.5 rounded-2xl border border-slate-200 shadow-sm text-center">
+                    <div class="text-xs font-bold text-slate-400">目前連勝</div>
+                    <div id="quiz-streak" class="text-2xl sm:text-3xl font-black text-amber-500 mt-0.5">0 🔥</div>
+                </div>
+                <div class="bg-white p-3.5 rounded-2xl border border-slate-200 shadow-sm text-center">
+                    <div class="text-xs font-bold text-slate-400">正確率</div>
+                    <div id="quiz-accuracy" class="text-2xl sm:text-3xl font-black text-indigo-600 mt-0.5">0%</div>
+                </div>
+            </div>
+
+            <!-- Question Card -->
+            <div class="max-w-xl mx-auto bg-white rounded-3xl p-6 sm:p-8 shadow-md border border-slate-200 text-center space-y-6">
+                <div class="flex justify-between items-center text-xs font-bold text-slate-400">
+                    <span id="quiz-q-badge" class="bg-indigo-50 text-indigo-700 px-3 py-1 rounded-full">題目提示：請輸入中文名稱</span>
+                    <span id="quiz-atomic-hint">原子序：1</span>
+                </div>
+
+                <!-- Prompt Box -->
+                <div class="py-4">
+                    <div id="quiz-prompt" class="text-6xl sm:text-7xl font-black text-slate-800 tracking-tight">H</div>
+                    <div id="quiz-subprompt" class="text-sm text-slate-400 mt-2">1A 族 • 非金屬</div>
+                </div>
+
+                <!-- Input & Submit -->
+                <div class="space-y-3">
+                    <input type="text" id="quiz-input" autocomplete="off" placeholder="在此輸入答案後按 Enter..." class="w-full text-center text-xl sm:text-2xl font-bold py-3.5 px-4 bg-slate-50 border-2 border-slate-300 rounded-2xl focus:outline-none focus:border-indigo-600 focus:bg-white transition">
+                    <div class="flex gap-2">
+                        <button onclick="submitQuizAnswer()" id="quiz-submit-btn" class="flex-grow py-3.5 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-2xl shadow-md transition text-base">
+                            送出答案 (Enter)
+                        </button>
+                        <button onclick="skipQuizQuestion()" class="px-4 py-3.5 bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold rounded-2xl transition text-sm">
+                            跳過
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Feedback Banner -->
+                <div id="quiz-feedback" class="hidden rounded-2xl p-4 text-left transition-all">
+                    <!-- Dynamic feedback content -->
+                </div>
+            </div>
+
+            <!-- Missed Elements Review List -->
+            <div id="quiz-mistakes-box" class="hidden max-w-2xl mx-auto bg-rose-50/70 rounded-2xl p-5 border border-rose-200">
+                <div class="flex items-center justify-between mb-3">
+                    <h3 class="text-sm font-bold text-rose-800 flex items-center gap-2">
+                        <i class="fa-solid fa-triangle-exclamation"></i>
+                        需要加強複習的元素清單
+                    </h3>
+                    <button onclick="clearQuizMistakes()" class="text-xs text-rose-600 hover:underline font-medium">清空紀錄</button>
+                </div>
+                <div id="quiz-mistakes-list" class="flex flex-wrap gap-2"></div>
+            </div>
+        </section>
+
+        <!-- ==========================================
+             PAGE 4: 完成週期表 (Fill-in-the-Blank Table)
+             ========================================== -->
+        <section id="page-fill" class="page-section hidden space-y-5">
+            <!-- Control Panel -->
+            <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 space-y-4">
+                <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                    <div>
+                        <h2 class="text-xl font-bold text-slate-800 flex items-center gap-2">
+                            <i class="fa-solid fa-pen-to-square text-indigo-600"></i>
+                            完成週期表（填空挑戰）
+                        </h2>
+                        <p class="text-sm text-slate-500 mt-0.5">選擇要挖空的範圍，直接在週期表格子內輸入正確的代號或中文名稱！</p>
+                    </div>
+
+                    <!-- Progress Bar -->
+                    <div class="bg-slate-50 px-4 py-2.5 rounded-xl border border-slate-200 min-w-[220px]">
+                        <div class="flex justify-between text-xs font-bold mb-1">
+                            <span class="text-slate-600">完成進度</span>
+                            <span id="fill-progress-text" class="text-indigo-600">0 / 0 (0%)</span>
+                        </div>
+                        <div class="w-full bg-slate-200 rounded-full h-2.5 overflow-hidden">
+                            <div id="fill-progress-bar" class="bg-emerald-500 h-2.5 rounded-full transition-all duration-300" style="width: 0%"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Filters & Action Buttons -->
+                <div class="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-slate-100">
+                    <div class="flex flex-wrap items-center gap-2.5">
+                        <div class="flex items-center gap-1.5">
+                            <label class="text-xs font-bold text-slate-600">挖空範圍：</label>
+                            <select id="fill-scope" onchange="initFillTable()" class="bg-slate-50 border border-slate-300 text-slate-800 text-sm rounded-xl px-3 py-1.5 font-medium focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+                                <!-- Options populated by JS -->
+                            </select>
+                        </div>
+
+                        <div class="flex items-center gap-1.5">
+                            <label class="text-xs font-bold text-slate-600">填寫內容：</label>
+                            <select id="fill-type" onchange="initFillTable()" class="bg-slate-50 border border-slate-300 text-slate-800 text-sm rounded-xl px-3 py-1.5 font-medium focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+                                <option value="symbol">填入元素代號 (如 H, He)</option>
+                                <option value="chinese">填入中文名稱 (如 氫, 氦)</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="flex flex-wrap items-center gap-2">
+                        <button onclick="checkAllFillAnswers()" class="px-3.5 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs sm:text-sm font-bold shadow-sm transition flex items-center gap-1.5">
+                            <i class="fa-solid fa-check-double"></i>
+                            <span>檢查全部答案</span>
+                        </button>
+                        <button onclick="giveFillHint()" class="px-3.5 py-1.5 bg-amber-500 hover:bg-amber-600 text-white rounded-xl text-xs sm:text-sm font-bold shadow-sm transition flex items-center gap-1.5">
+                            <i class="fa-solid fa-lightbulb"></i>
+                            <span>提示一格</span>
+                        </button>
+                        <button onclick="initFillTable()" class="px-3.5 py-1.5 bg-slate-200 hover:bg-slate-300 text-slate-700 rounded-xl text-xs sm:text-sm font-bold transition flex items-center gap-1.5">
+                            <i class="fa-solid fa-rotate-left"></i>
+                            <span>重置</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Fillable Periodic Table Grid -->
+            <div class="bg-white rounded-2xl p-3 sm:p-5 shadow-sm border border-slate-200 overflow-x-auto table-scroll">
+                <div class="min-w-[940px]">
+                    <div class="grid grid-cols-18 gap-1 mb-1.5 text-center text-[11px] font-bold text-slate-500" style="display: grid; grid-template-columns: repeat(18, minmax(46px, 1fr));">
+                        <div>1A</div><div>2A</div><div>3B</div><div>4B</div><div>5B</div><div>6B</div><div>7B</div><div>8B</div><div>8B</div>
+                        <div>8B</div><div>1B</div><div>2B</div><div>3A</div><div>4A</div><div>5A</div><div>6A</div><div>7A</div><div>8A</div>
+                    </div>
+                    <div id="fill-main-grid" class="ptable-grid"></div>
+                    <div class="mt-4 pt-3 border-t border-dashed border-slate-200">
+                        <div id="fill-fblock-grid" class="ptable-grid"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- ==========================================
+         ELEMENT DETAIL MODAL (For Page 1 Explorer)
+         ========================================== -->
+    <div id="element-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4" onclick="closeModalOnBackdrop(event)">
+        <div class="bg-white rounded-3xl max-w-2xl w-full overflow-hidden shadow-2xl border border-slate-200 transform transition-all animate-fade-in">
+            <!-- Modal Header Banner -->
+            <div id="modal-header-bg" class="p-6 text-slate-900 relative flex items-center justify-between">
+                <div class="flex items-center gap-4">
+                    <div class="w-16 h-16 sm:w-20 sm:h-20 bg-white/90 backdrop-blur rounded-2xl shadow-md flex flex-col items-center justify-center border border-white">
+                        <span id="modal-atomic-num" class="text-xs font-bold text-slate-500">1</span>
+                        <span id="modal-symbol" class="text-3xl sm:text-4xl font-black text-slate-900 leading-none">H</span>
+                    </div>
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <h3 id="modal-zh-name" class="text-3xl sm:text-4xl font-black tracking-tight">氫</h3>
+                            <span id="modal-category-badge" class="text-xs font-bold px-2.5 py-1 rounded-full bg-white/80 shadow-sm">非金屬</span>
+                        </div>
+                        <p id="modal-en-name" class="text-sm sm:text-base font-semibold opacity-80 mt-0.5">Hydrogen • 原子量 1.008</p>
+                    </div>
+                </div>
+                <button onclick="closeElementModal()" class="w-10 h-10 rounded-full bg-black/10 hover:bg-black/20 flex items-center justify-center text-slate-800 transition">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+
+            <!-- Modal Body -->
+            <div class="p-6 grid grid-cols-1 sm:grid-cols-12 gap-6 max-h-[75vh] overflow-y-auto">
+                <!-- Left: Real Element Photo / Visual Representation -->
+                <div class="sm:col-span-5 flex flex-col">
+                    <div class="relative rounded-2xl overflow-hidden bg-slate-950 border border-slate-200 aspect-square shadow-inner flex items-center justify-center group">
+                        <!-- Top Status Badge -->
+                        <span id="modal-photo-badge" class="absolute top-2.5 left-2.5 z-10 bg-black/70 backdrop-blur-md text-white text-[11px] font-bold px-2.5 py-1 rounded-full border border-white/15 shadow-sm">
+                            📷 真實元素實拍圖
+                        </span>
+                        <!-- Zoom / Fit Toggle Button -->
+                        <button id="modal-fit-toggle" onclick="togglePhotoFit()" title="切換滿版裁切 / 完整顯示" class="hidden absolute top-2.5 right-2.5 z-10 w-8 h-8 rounded-full bg-black/60 hover:bg-black/85 text-white flex items-center justify-center text-xs border border-white/20 transition">
+                            <i class="fa-solid fa-expand"></i>
+                        </button>
+                        <!-- Loading Spinner -->
+                        <div id="modal-img-loader" class="hidden absolute inset-0 flex flex-col items-center justify-center bg-slate-900/90 text-slate-300 z-10">
+                            <i class="fa-solid fa-spinner fa-spin text-2xl text-indigo-400 mb-2"></i>
+                            <span class="text-xs font-medium">載入真實元素照片中...</span>
+                        </div>
+                        <!-- Real Element Photo -->
+                        <img id="modal-img" src="" alt="元素真實外觀照片" class="w-full h-full object-cover transition-all duration-300">
+                        <!-- Custom SVG Fallback / Visual Overlay -->
+                        <div id="modal-svg-fallback" class="hidden w-full h-full flex flex-col items-center justify-center p-4 text-center text-white"></div>
+                        <!-- Caption Overlay -->
+                        <div class="absolute bottom-0 inset-x-0 bg-gradient-to-t from-black/90 via-black/70 to-transparent pt-6 pb-2.5 px-3 text-white">
+                            <p id="modal-img-caption" class="text-[11px] leading-snug font-medium text-center">
+                                元素真實外觀示意圖
+                            </p>
+                            <a id="modal-img-credit" href="https://commons.wikimedia.org" target="_blank" rel="noopener noreferrer" class="block text-[10px] text-slate-300 hover:text-amber-300 text-center mt-0.5 transition">
+                                來源：Wikimedia Commons <i class="fa-solid fa-arrow-up-right-from-square text-[9px]"></i>
+                            </a>
+                        </div>
+                    </div>
+                    <div class="mt-3 grid grid-cols-2 gap-2 text-center">
+                        <div class="bg-slate-50 p-2 rounded-xl border border-slate-200">
+                            <span class="text-[11px] text-slate-400 block">週期 / 族別</span>
+                            <span id="modal-period-group" class="text-xs font-bold text-slate-700">第1週期 • 1A族</span>
+                        </div>
+                        <div class="bg-slate-50 p-2 rounded-xl border border-slate-200">
+                            <span class="text-[11px] text-slate-400 block">常溫狀態</span>
+                            <span id="modal-state" class="text-xs font-bold text-slate-700">氣態</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right: Detailed Information & Uses -->
+                <div class="sm:col-span-7 flex flex-col justify-between space-y-4">
+                    <div class="space-y-4">
+                        <div class="bg-indigo-50/70 p-4 rounded-2xl border border-indigo-100">
+                            <h4 class="text-xs font-bold uppercase tracking-wider text-indigo-700 flex items-center gap-1.5 mb-1.5">
+                                <i class="fa-solid fa-flask"></i> 生活與工業用途
+                            </h4>
+                            <p id="modal-uses" class="text-sm text-slate-700 leading-relaxed font-medium">
+                                火箭推進劑、製造氨氣與肥料、氫燃料電池潔淨能源、植物油氫化。
+                            </p>
+                        </div>
+
+                        <div class="bg-amber-50/70 p-4 rounded-2xl border border-amber-100">
+                            <h4 class="text-xs font-bold uppercase tracking-wider text-amber-700 flex items-center gap-1.5 mb-1.5">
+                                <i class="fa-solid fa-sparkles"></i> 科學小百科與特性
+                            </h4>
+                            <p id="modal-fact" class="text-sm text-slate-700 leading-relaxed">
+                                宇宙中含量最豐富的元素，約佔宇宙總質量的 75%，也是恆星核融合的主要燃料。
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Prev / Next Element Quick Switch inside Modal -->
+                    <div class="flex items-center justify-between pt-3 border-t border-slate-100">
+                        <button onclick="navigateModalElement(-1)" id="modal-prev-btn" class="px-3.5 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-bold transition flex items-center gap-1.5">
+                            <i class="fa-solid fa-chevron-left"></i>
+                            <span id="modal-prev-label">上一個</span>
+                        </button>
+                        <button onclick="navigateModalElement(1)" id="modal-next-btn" class="px-3.5 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-bold transition flex items-center gap-1.5">
+                            <span id="modal-next-label">下一個</span>
+                            <i class="fa-solid fa-chevron-right"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Custom Toast Notification (No alert() used!) -->
+    <div id="toast-box" class="fixed bottom-5 right-5 z-50 pointer-events-none transition-all duration-300 opacity-0 translate-y-4">
+        <div id="toast-content" class="bg-slate-900 text-white px-4 py-3 rounded-2xl shadow-xl text-sm font-bold flex items-center gap-2.5 border border-slate-700">
+            <i id="toast-icon" class="fa-solid fa-circle-info text-amber-400"></i>
+            <span id="toast-msg">提示訊息</span>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t border-slate-200 py-4 mt-8">
+        <div class="max-w-7xl mx-auto px-4 text-center text-xs text-slate-500">
+            <span class="font-bold text-slate-700">Alibuda School 元素週期表</span> • 專為學生設計的互動式化學學習工具（採用台灣標準繁體中文元素譯名）
+        </div>
+    </footer>
+
+    <!-- ==========================================
+         JAVASCRIPT DATA & APPLICATION LOGIC
+         ========================================== -->
+    <script>
+        /**
+         * Comprehensive Verified Wikimedia Commons Real Photographs for Elements 1 - 99+
+         * Includes real solid samples, crystals, metals, liquids, and gas discharge tubes
+         */
+        const REAL_ELEMENT_PHOTOS = {
+            1: { url: 'https://upload.wikimedia.org/wikipedia/commons/thumb/8/83/Hydrogen_discharge_tube.jpg/500px-Hydrogen_discharge_tube.jpg', caption: '氫氣高壓放電管發光實拍（紫紅色電漿）' },
+            2: { url: 'https://upload.wikimedia.org/wikipedia/commons/thumb/0/00/Helium-glow.jpg/500px-Helium-glow.jpg', caption: '氦氣高壓放電管發光實拍（暖桃橙色光芒）' },
+            3: { url: 'https://upload.wikimedia.org/wikipedia/commons/thumb/e/e2/0.5_grams_of_lithium_under_argon.jpg/500px-0.5_grams_of_lithium_under_argon.jpg', caption: '氬氣保護下的銀白色純鋰金屬塊實拍' },
+            4: { url: 'https://upload.wikimedia.org/wikipedia/commons/thumb/e/e2/Beryllium_%28Be%29.jpg/500px-Beryllium_%28Be%29.jpg', caption: '高純度灰白色金屬鈹（Be）晶體樣本' },
+            5: { url: 'https://upload.wikimedia.org/wikipedia/commons/thumb/a/a2/Boron_R105.jpg/500px-Boron_R105.jpg', caption: '黑色光澤的結晶態純硼（B）單質樣本' },
+            6: { url: 'https://upload.wikimedia.org/wikipedia/commons/thumb/f/f4/Diamond_and_graphite2.jpg/500px-Diamond_and_graphite2.jpg', caption: '純碳的兩種同素異形體：鑽石與石墨實拍' },
+            7: { url: 'https://upload.wikimedia.org/wikipedia/commons/thumb/2/2d/Nitrogen-glow.jpg/500px-Nitrogen-glow.jpg', caption: '氮氣高壓放電管發光實拍（藍紫色電漿）' },
+            8: { url: 'https://upload.wikimedia.org/wikipedia/commons/thumb/a/a0/Liquid_oxygen_in_a_beaker_%28cropped_and_retouched%29.jpg/500px-Liquid_oxygen_in_a_beaker_%28cropped_and_retouched%29.jpg', caption: '燒杯中呈現淡藍色的超低溫液態氧實拍' },
+            9: { url: 'https://upload.wikimedia.org/wikipedia/commons/thumb/2/2c/Liquid_fluorine_at_low_temperature.jpg/500px-Liquid_fluorine_at_low_temperature.jpg', caption: '低溫安瓿瓶中的淡黃色液態氟實拍' },
+            10: { url: 'https://upload.wikimedia.org/wikipedia/commons/thumb/f/f8/Neon-glow.jpg/500px-Neon-glow.jpg', caption: '氖氣高壓放電管發光實拍（經典霓虹橘紅光）' },
+            11: { url: 'https://upload.wikimedia.org/wikipedia/commons/thumb/2/27/Na_%28Sodium%29.jpg/500px-Na_%28Sodium%29.jpg', caption: '礦物油中切開後具銀亮金屬光澤的純鈉塊' },
+            12: { url: 'https://upload.wikimedia.org/wikipedia/commons/thumb/3/3f/Magnesium_crystals.jpg/500px-Magnesium_crystals.jpg', caption: '氣相沉積法製備的純鎂（Mg）金屬晶體簇' },
+            13: { url: 'https://upload.wikimedia.org/wikipedia/commons/thumb/5/5d/Aluminium-4.jpg/500px-Aluminium-4.jpg', caption: '高純度銀白色鋁（Al）金屬塊與晶粒實拍' },
+            14: { url: 'https://upload.wikimedia.org/wikipedia/commons/thumb/e/e9/SiliconCroda.jpg/500px-SiliconCroda.jpg', caption: '具藍灰色金屬光澤的多晶矽（Si）塊實拍' },
+            15: { url: 'https://upload.wikimedia.org/wikipedia/commons/thumb/8/88/PhosphCombi.jpg/500px-PhosphCombi.jpg', caption: '白磷（黃白色）與紅磷（暗紅色粉末）同素異形體' },
+            16: { url: 'https://upload.wikimedia.org/wikipedia/commons/thumb/4/44/Sulfur-sample.jpg/500px-Sulfur-sample.jpg', caption: '天然鮮黃色斜方晶系硫磺（S）晶體實拍' },
+            17: { url: 'https://upload.wikimedia.org/wikipedia/commons/thumb/9/9a/Chlorine_ampoule.jpg/500px-Chlorine_ampoule.jpg', caption: '密封玻璃安瓿瓶中的黃綠色氯氣（Cl₂）實拍' },
+            18: { url: 'https://upload.wikimedia.org/wikipedia/commons/thumb/5/53/Argon-glow.jpg/500px-Argon-glow.jpg', caption: '氬氣高壓放電管發光實拍（明亮藍紫色光芒）' },
+            19: { url: 'https://upload.wikimedia.org/wikipedia/commons/thumb/b/b3/Potassium.JPG/500px-Potassium.JPG', caption: '密封保存的銀白色柔軟鹼金屬鉀（K）珠實拍' },
+            20: { url: 'https://upload.wikimedia.org/wikipedia/commons/thumb/9/96/Calcium_unter_Argon_Schutzgasatmosph%C3%A4re.jpg/500px-Calcium_unter_Argon_Schutzgasatmosph%C3%A4re.jpg', caption: '氬氣保護下的銀灰色金屬鈣（Ca）晶粒實拍' },
+            21: { url: 'https://upload.wikimedia.org/wikipedia/commons/thumb/d/d3/Scandium_sublimed_dendritic_and_1cm3_cube.jpg/500px-Scandium_sublimed_dendritic_and_1cm3_cube.jpg', caption: '昇華樹枝狀純鈧（Sc）晶體與1立方公分金屬塊' },
+            22: { url: 'https://upload.wikimedia.org/wikipedia/commons/thumb/d/db/Titan-crystal_bar.JPG/500px-Titan-crystal_bar.JPG', caption: '碘化物精煉法製得的高純度鈦（Ti）晶棒實拍' },
+            23: { url: 'https://upload.wikimedia.org/wikipedia/commons/thumb/a/a2/Vanadium_crystal_bar_and_1cm3_cube.jpg/500px-Vanadium_crystal_bar_and_1cm3_cube.jpg', caption: '高純度銀灰色金屬釩（V）晶棒與金屬塊' },
+            24: { url: 'https://upload.wikimedia.org/wikipedia/commons/thumb/0/08/Chromium_crystals_and_1cm3_cube.jpg/500px-Chromium_crystals_and_1cm3_cube.jpg', caption: '極具鏡面光澤的純鉻（Cr）晶體與1cm³金屬塊' },
+            25: { url: 'https://upload.wikimedia.org/wikipedia/commons/thumb/6/64/Manganese_electrolytic_and_1cm3_cube.jpg/500px-Manganese_electrolytic_and_1cm3_cube.jpg', caption: '電解純錳（Mn）金屬碎片與1立方公分標準塊' },
+            26: { url: 'https://upload.wikimedia.org/wikipedia/commons/thumb/a/ad/Iron_electrolytic_and_1cm3_cube.jpg/500px-Iron_electrolytic_and_1cm3_cube.jpg', caption: '高純度電解鐵（Fe）晶體與1立方公分金屬塊' },
+            27: { url: 'https://upload.wikimedia.org/wikipedia/commons/thumb/6/62/Cobalt_electrolytic_and_1cm3_cube.jpg/500px-Cobalt_electrolytic_and_1cm3_cube.jpg', caption: '帶微藍銀光澤的電解純鈷（Co）與標準金屬塊' },
+            28: { url: 'https://upload.wikimedia.org/wikipedia/commons/thumb/5/57/Nickel_chunk.jpg/500px-Nickel_chunk.jpg', caption: '帶淡金銀色光澤的高純度金屬鎳（Ni）塊實拍' },
+            29: { url: 'https://upload.wikimedia.org/wikipedia/commons/thumb/f/f0/NatCopper.jpg/500px-NatCopper.jpg', caption: '天然產出的紅橙色自然銅（Cu）金屬晶體簇' },
+            30: { url: 'https://upload.wikimedia.org/wikipedia/commons/thumb/f/f9/Zinc_fragment_sublimed_and_1cm3_cube.jpg/500px-Zinc_fragment_sublimed_and_1cm3_cube.jpg', caption: '藍白色金屬光澤的純鋅（Zn）結晶與標準金屬塊' },
+            31: { url: 'https://upload.wikimedia.org/wikipedia/commons/thumb/9/92/Gallium_crystals.jpg/500px-Gallium_crystals.jpg', caption: '低熔點金屬鎵（Ga）人造單晶體實拍（29.8°C即融）' },
+            32: { url: 'https://upload.wikimedia.org/wikipedia/commons/thumb/0/08/Polycrystalline-germanium.jpg/500px-Polycrystalline-germanium.jpg', caption: '銀灰色類金屬多晶鍺（Ge）半導體晶錠實拍' },
+            33: { url: 'https://upload.wikimedia.org/wikipedia/commons/thumb/3/3b/Arsenic_1a.jpg/500px-Arsenic_1a.jpg', caption: '具金屬光澤的灰砷（As）結晶單質樣本實拍' },
+            34: { url: 'https://upload.wikimedia.org/wikipedia/commons/thumb/7/7f/Selenium_black.jpg/500px-Selenium_black.jpg', caption: '玻璃態黑色硒（Se）顆粒與灰色結晶硒實拍' },
+            35: { url: 'https://upload.wikimedia.org/wikipedia/commons/thumb/8/87/Bromine-ampoule.jpg/500px-Bromine-ampoule.jpg', caption: '常溫下唯一液態非金屬：深紅棕色液態溴（Br₂）' },
+            36: { url: 'https://upload.wikimedia.org/wikipedia/commons/thumb/5/50/Krypton-glow.jpg/500px-Krypton-glow.jpg', caption: '氪氣高壓放電管發光實拍（明亮白綠色電漿）' },
+            37: { url: 'https://upload.wikimedia.org/wikipedia/commons/thumb/c/c9/Rb5.JPG/500px-Rb5.JPG', caption: '真空玻璃安瓿瓶中的銀白色純銣（Rb）金屬實拍' },
+            38: { url: 'https://upload.wikimedia.org/wikipedia/commons/thumb/8/84/Strontium_destilled_crystals.jpg/500px-Strontium_destilled_crystals.jpg', caption: '蒸餾精煉的銀黃色純鍶（Sr）金屬晶體實拍' },
+            39: { url: 'https://upload.wikimedia.org/wikipedia/commons/thumb/9/90/Yttrium_sublimed_dendritic_and_1cm3_cube.jpg/500px-Yttrium_sublimed_dendritic_and_1cm3_cube.jpg', caption: '樹枝狀昇華純釔（Y）晶體與1立方公分金屬塊' },
+            40: { url: 'https://upload.wikimedia.org/wikipedia/commons/thumb/d/db/Zirconium_crystal_bar_and_1cm3_cube.jpg/500px-Zirconium_crystal_bar_and_1cm3_cube.jpg', caption: '高純度銀白色金屬鋯（Zr）晶棒與標準塊' },
+            41: { url: 'https://upload.wikimedia.org/wikipedia/commons/thumb/c/c2/Niobium_crystals_and_1cm3_cube.jpg/500px-Niobium_crystals_and_1cm3_cube.jpg', caption: '高純度金屬鈮（Nb）單晶體與1立方公分金屬塊' },
+            42: { url: 'https://upload.wikimedia.org/wikipedia/commons/thumb/f/f0/Molybdenum_crystal_bar_and_1cm3_cube.jpg/500px-Molybdenum_crystal_bar_and_1cm3_cube.jpg', caption: '耐超高溫金屬鉬（Mo）晶棒與1立方公分標準塊' },
+            43: { url: 'https://upload.wikimedia.org/wikipedia/commons/thumb/a/ab/Technetium-sample-cropped.jpg/500px-Technetium-sample-cropped.jpg', caption: '純人工合成放射性元素鎝（Tc）金屬箔樣本實拍' },
+            44: { url: 'https://upload.wikimedia.org/wikipedia/commons/thumb/a/a8/Ruthenium_crystal.jpg/500px-Ruthenium_crystal.jpg', caption: '稀有鉑系貴金屬釕（Ru）電弧熔煉晶體實拍' },
+            45: { url: 'https://upload.wikimedia.org/wikipedia/commons/thumb/5/54/Rhodium_powder_pressed_melted.jpg/500px-Rhodium_powder_pressed_melted.jpg', caption: '高反光銀白色貴金屬銠（Rh）粉末與熔煉錠實拍' },
+            46: { url: 'https://upload.wikimedia.org/wikipedia/commons/thumb/d/d7/Palladium_%2846_Pd%29.jpg/500px-Palladium_%2846_Pd%29.jpg', caption: '具吸氫特性的貴金屬鈀（Pd）海綿狀與熔煉塊實拍' },
+            47: { url: 'https://upload.wikimedia.org/wikipedia/commons/thumb/5/55/Silver_crystal.jpg/500px-Silver_crystal.jpg', caption: '導電性第一名的純銀（Ag）樹枝狀天然晶體實拍' },
+            48: { url: 'https://upload.wikimedia.org/wikipedia/commons/thumb/b/b5/Cadmium-crystal_bar.jpg/500px-Cadmium-crystal_bar.jpg', caption: '帶微藍銀光澤的純鎘（Cd）金屬晶棒實拍' },
+            49: { url: 'https://upload.wikimedia.org/wikipedia/commons/thumb/3/3e/Indium_wire.jpg/500px-Indium_wire.jpg', caption: '極度柔軟、可用指甲刻劃的純銦（In）金屬絲實拍' },
+            50: { url: 'https://upload.wikimedia.org/wikipedia/commons/thumb/6/6a/Tin-2.jpg/500px-Tin-2.jpg', caption: '銀白色高純度白錫（Sn）熔融凝固金屬塊實拍' },
+            51: { url: 'https://upload.wikimedia.org/wikipedia/commons/thumb/5/5c/Antimony-4.jpg/500px-Antimony-4.jpg', caption: '具銀白金屬光澤與層狀解理的純銻（Sb）晶塊' },
+            52: { url: 'https://upload.wikimedia.org/wikipedia/commons/thumb/c/c1/Tellurium2.jpg/500px-Tellurium2.jpg', caption: '銀白色脆性類金屬純碲（Te）結晶樣本實拍' },
+            53: { url: 'https://upload.wikimedia.org/wikipedia/commons/thumb/c/c2/Iodine-sample.jpg/500px-Iodine-sample.jpg', caption: '紫黑色具金屬光澤的純碘（I₂）結晶顆粒實拍' },
+            54: { url: 'https://upload.wikimedia.org/wikipedia/commons/thumb/5/5d/Xenon-glow.jpg/500px-Xenon-glow.jpg', caption: '氙氣高壓放電管發光實拍（明亮藍白色光芒）' },
+            55: { url: 'https://upload.wikimedia.org/wikipedia/commons/thumb/3/3d/Cesium.jpg/500px-Cesium.jpg', caption: '玻璃管中呈現迷人淡金黃色的純銫（Cs）金屬實拍' },
+            56: { url: 'https://upload.wikimedia.org/wikipedia/commons/thumb/f/f5/Barium_unter_Argon_Schutzgas_Atmosph%C3%A4re.jpg/500px-Barium_unter_Argon_Schutzgas_Atmosph%C3%A4re.jpg', caption: '氬氣保護下的銀白色鹼土金屬鋇（Ba）實拍' },
+            57: { url: 'https://upload.wikimedia.org/wikipedia/commons/thumb/f/f7/Lanthanum-2.jpg/500px-Lanthanum-2.jpg', caption: '稀土鑭系首個元素：銀白色金屬鑭（La）實拍' },
+            58: { url: 'https://upload.wikimedia.org/wikipedia/commons/thumb/0/0d/Cerium2.jpg/500px-Cerium2.jpg', caption: '地殼含量最豐富的稀土金屬鈰（Ce）樣本實拍' },
+            59: { url: 'https://upload.wikimedia.org/wikipedia/commons/thumb/c/c7/Praseodymium.jpg/500px-Praseodymium.jpg', caption: '表面帶微綠氧化膜的稀土金屬鐠（Pr）實拍' },
+            60: { url: 'https://upload.wikimedia.org/wikipedia/commons/thumb/c/c9/Neodymium2.jpg/500px-Neodymium2.jpg', caption: '製造最強永磁體的核心稀土金屬釹（Nd）實拍' },
+            61: { url: 'https://upload.wikimedia.org/wikipedia/commons/thumb/5/5b/Promethium.jpg/500px-Promethium.jpg', caption: '具放射性的稀有鑭系元素鉕（Pm）化合物發光樣本' },
+            62: { url: 'https://upload.wikimedia.org/wikipedia/commons/thumb/8/88/Samarium-2.jpg/500px-Samarium-2.jpg', caption: '耐高溫釤鈷磁鐵原料：銀白色稀土金屬釤（Sm）' },
+            63: { url: 'https://upload.wikimedia.org/wikipedia/commons/thumb/6/6a/Europium-2.jpg/500px-Europium-2.jpg', caption: '最活潑的稀土金屬銪（Eu）晶體（油封保存實拍）' },
+            64: { url: 'https://upload.wikimedia.org/wikipedia/commons/thumb/c/c2/Gadolinium-2.jpg/500px-Gadolinium-2.jpg', caption: 'MRI顯影劑核心元素：銀白色稀土金屬釓（Gd）' },
+            65: { url: 'https://upload.wikimedia.org/wikipedia/commons/thumb/9/9a/Terbium-2.jpg/500px-Terbium-2.jpg', caption: '綠色螢光粉核心原料：稀土金屬鋱（Tb）實拍' },
+            66: { url: 'https://upload.wikimedia.org/wikipedia/commons/thumb/5/55/Dysprosium-2.jpg/500px-Dysprosium-2.jpg', caption: '電動車馬達耐高溫磁鐵添加劑：金屬鏑（Dy）實拍' },
+            67: { url: 'https://upload.wikimedia.org/wikipedia/commons/thumb/0/0a/Holmium2.jpg/500px-Holmium2.jpg', caption: '自然界磁矩最高的稀土金屬鈥（Ho）樣本實拍' },
+            68: { url: 'https://upload.wikimedia.org/wikipedia/commons/thumb/2/2e/Erbium-2.jpg/500px-Erbium-2.jpg', caption: '海底光纖訊號放大器核心：稀土金屬鉺（Er）實拍' },
+            69: { url: 'https://upload.wikimedia.org/wikipedia/commons/thumb/6/6b/Thulium-2.jpg/500px-Thulium-2.jpg', caption: '最稀有的穩定稀土金屬之一：金屬銩（Tm）實拍' },
+            70: { url: 'https://upload.wikimedia.org/wikipedia/commons/thumb/c/ce/Ytterbium-3.jpg/500px-Ytterbium-3.jpg', caption: '超精密光學原子鐘元素：銀白色金屬鐿（Yb）實拍' },
+            71: { url: 'https://upload.wikimedia.org/wikipedia/commons/thumb/e/e8/Lutetium_sublimed_dendritic_and_1cm3_cube.jpg/500px-Lutetium_sublimed_dendritic_and_1cm3_cube.jpg', caption: '鑭系最重最硬的金屬：昇華純鎦（Lu）晶體與標準塊' },
+            72: { url: 'https://upload.wikimedia.org/wikipedia/commons/thumb/1/17/Hafnium_crystal_bar_and_1cm3_cube.jpg/500px-Hafnium_crystal_bar_and_1cm3_cube.jpg', caption: '先進CPU絕緣層材料：高純度金屬鉿（Hf）晶棒實拍' },
+            73: { url: 'https://upload.wikimedia.org/wikipedia/commons/thumb/6/61/Tantalum_single_crystal_and_1cm3_cube.jpg/500px-Tantalum_single_crystal_and_1cm3_cube.jpg', caption: '極抗腐蝕的藍灰色金屬鉭（Ta）單晶棒與標準塊' },
+            74: { url: 'https://upload.wikimedia.org/wikipedia/commons/thumb/c/c8/Tungsten_rod_with_oxidised_surface.jpg/500px-Tungsten_rod_with_oxidised_surface.jpg', caption: '純金屬熔點第一名（3422°C）：金屬鎢（W）棒實拍' },
+            75: { url: 'https://upload.wikimedia.org/wikipedia/commons/thumb/d/d9/Rhenium_single_crystal_bar_and_1cm3_cube.jpg/500px-Rhenium_single_crystal_bar_and_1cm3_cube.jpg', caption: '噴射機渦輪葉片超合金原料：純錸（Re）單晶棒實拍' },
+            76: { url: 'https://upload.wikimedia.org/wikipedia/commons/thumb/3/3c/Osmium_crystals.jpg/500px-Osmium_crystals.jpg', caption: '地球密度最高自然元素：帶藍銀光澤的純鋨（Os）晶體' },
+            77: { url: 'https://upload.wikimedia.org/wikipedia/commons/thumb/a/a8/Iridium-2.jpg/500px-Iridium-2.jpg', caption: '極耐高溫與腐蝕的稀有貴金屬銥（Ir）熔煉塊實拍' },
+            78: { url: 'https://upload.wikimedia.org/wikipedia/commons/thumb/6/68/Platinum_crystals.jpg/500px-Platinum_crystals.jpg', caption: '永不氧化的貴金屬：高純度鉑（Pt）晶體簇實拍' },
+            79: { url: 'https://upload.wikimedia.org/wikipedia/commons/thumb/d/d7/Gold-crystals.jpg/500px-Gold-crystals.jpg', caption: '延展性第一名的貴金屬：天然純金（Au）晶體實拍' },
+            80: { url: 'https://upload.wikimedia.org/wikipedia/commons/thumb/b/be/Hydrargyrum_%2880_Hg%29.jpg/500px-Hydrargyrum_%2880_Hg%29.jpg', caption: '常溫下唯一液態金屬：銀亮流動的水銀（Hg）實拍' },
+            81: { url: 'https://upload.wikimedia.org/wikipedia/commons/thumb/5/55/Thallium_pieces_in_ampoule.jpg/500px-Thallium_pieces_in_ampoule.jpg', caption: '玻璃安瓿瓶密封保存的柔軟重金屬鉈（Tl）實拍' },
+            82: { url: 'https://upload.wikimedia.org/wikipedia/commons/thumb/6/63/Lead_electrolytic_and_1cm3_cube.jpg/500px-Lead_electrolytic_and_1cm3_cube.jpg', caption: '防輻射重金屬：電解純鉛（Pb）晶簇與1立方公分塊' },
+            83: { url: 'https://upload.wikimedia.org/wikipedia/commons/thumb/4/4e/Bismuth_crystal_macro.jpg/500px-Bismuth_crystal_macro.jpg', caption: '實驗室培養的鉍（Bi）階梯狀彩虹氧化色彩晶體實拍' },
+            90: { url: 'https://upload.wikimedia.org/wikipedia/commons/thumb/3/3c/Thorium_sample_0.1g.jpg/500px-Thorium_sample_0.1g.jpg', caption: '次世代核能潛力燃料：放射性金屬釷（Th）樣本實拍' },
+            92: { url: 'https://upload.wikimedia.org/wikipedia/commons/thumb/d/d8/HEUraniumC.jpg/500px-HEUraniumC.jpg', caption: '核能發電核心燃料：高濃縮銀灰色金屬鈾（U）錠實拍' },
+            94: { url: 'https://upload.wikimedia.org/wikipedia/commons/thumb/7/71/Plutonium_pellet.jpg/500px-Plutonium_pellet.jpg', caption: '深空探測器核電池燃料：放射性二氧化鈽（Pu）燃料丸' },
+            95: { url: 'https://upload.wikimedia.org/wikipedia/commons/thumb/e/ee/Americium_microscope.jpg/500px-Americium_microscope.jpg', caption: '顯微鏡下拍攝的銀白色放射性金屬鋂（Am）樣本實拍' },
+            96: { url: 'https://upload.wikimedia.org/wikipedia/commons/thumb/9/91/Curium-248.jpg/500px-Curium-248.jpg', caption: '具強放射性的合成金屬鋦（Cm-248）微克級樣本實拍' },
+            97: { url: 'https://upload.wikimedia.org/wikipedia/commons/thumb/8/87/Berkelium_metal.jpg/500px-Berkelium_metal.jpg', caption: '柏克萊實驗室製備的銀白色金屬鉳（Bk）微樣本實拍' },
+            98: { url: 'https://upload.wikimedia.org/wikipedia/commons/thumb/9/93/Californium.jpg/500px-Californium.jpg', caption: '強中子源元素：微克級金屬鉲（Cf）圓盤樣本實拍' },
+            99: { url: 'https://upload.wikimedia.org/wikipedia/commons/thumb/5/55/Einsteinium.jpg/500px-Einsteinium.jpg', caption: '微克級碘化鑀（Es）在黑暗中因強放射性自身發藍光實拍' }
+        };
+
+        /**
+         * Element Categories Styling & Metadata
+         */
+        const CATEGORIES = {
+            'alkali': { name: '鹼金屬', bg: 'bg-rose-100', border: 'border-rose-300', text: 'text-rose-950', hex: '#fda4af' },
+            'alkaline': { name: '鹼土金屬', bg: 'bg-orange-100', border: 'border-orange-300', text: 'text-orange-950', hex: '#fdba74' },
+            'transition': { name: '過渡金屬', bg: 'bg-amber-100', border: 'border-amber-300', text: 'text-amber-950', hex: '#fcd34d' },
+            'post-transition': { name: '貧金屬（後過渡金屬）', bg: 'bg-emerald-100', border: 'border-emerald-300', text: 'text-emerald-950', hex: '#6ee7b7' },
+            'metalloid': { name: '類金屬', bg: 'bg-teal-100', border: 'border-teal-300', text: 'text-teal-950', hex: '#5eead4' },
+            'nonmetal': { name: '非金屬', bg: 'bg-sky-100', border: 'border-sky-300', text: 'text-sky-950', hex: '#7dd3fc' },
+            'halogen': { name: '鹵素', bg: 'bg-indigo-100', border: 'border-indigo-300', text: 'text-indigo-950', hex: '#a5b4fc' },
+            'noble': { name: '惰性氣體', bg: 'bg-purple-100', border: 'border-purple-300', text: 'text-purple-950', hex: '#d8b4fe' },
+            'lanthanide': { name: '鑭系元素', bg: 'bg-pink-100', border: 'border-pink-300', text: 'text-pink-950', hex: '#f9a8d4' },
+            'actinide': { name: '錒系元素', bg: 'bg-fuchsia-100', border: 'border-fuchsia-300', text: 'text-fuchsia-950', hex: '#f0abfc' }
+        };
+
+        /**
+         * Complete 118 Elements Database (Taiwan Traditional Chinese Standard)
+         * Fields: n (atomic number), s (symbol), zh (Traditional Chinese name), en (English name),
+         *         m (atomic mass), c (category), g (IUPAC group 1-18), ga (CAS group e.g. 1A-8A),
+         *         p (period 1-7), row (grid row), col (grid col), state (常溫狀態), uses (用途), fact (特性/小百科)
+         */
+        const ELEMENTS = [
+            { n:1, s:"H", zh:"氫", en:"Hydrogen", m:"1.008", c:"nonmetal", g:1, ga:"1A", p:1, row:1, col:1, state:"氣態", uses:"火箭燃料、製造氨氣與肥料、氫燃料電池潔淨能源。", fact:"宇宙中最豐富的元素，也是最輕的氣體，放電時會發出紫紅色光芒。" },
+            { n:2, s:"He", zh:"氦", en:"Helium", m:"4.0026", c:"noble", g:18, ga:"8A", p:1, row:1, col:18, state:"氣態", uses:"安全氣球與飛船填充氣體、核磁共振(MRI)超導磁鐵冷卻劑。", fact:"沸點最低的元素（-268.9°C），極度穩定且不可燃，比空氣輕。" },
+            { n:3, s:"Li", zh:"鋰", en:"Lithium", m:"6.94", c:"alkali", g:1, ga:"1A", p:2, row:2, col:1, state:"固態", uses:"手機與電動車鋰離子電池、航太輕量化合金、精神科穩定藥物。", fact:"密度最小的金屬，質地柔軟可用小刀切割，能浮在油面上。" },
+            { n:4, s:"Be", zh:"鈹", en:"Beryllium", m:"9.0122", c:"alkaline", g:2, ga:"2A", p:2, row:2, col:2, state:"固態", uses:"航太精密儀器、X光機視窗材料、高強度銅鈹合金彈簧。", fact:"熔點高且極輕，但粉塵具有劇毒，祖母綠寶石中就含有鈹元素。" },
+            { n:5, s:"B", zh:"硼", en:"Boron", m:"10.81", c:"metalloid", g:13, ga:"3A", p:2, row:2, col:13, state:"固態", uses:"耐熱玻璃（如實驗室燒杯）、清潔劑硼砂、農作物微量肥料。", fact:"硬度和鑽石相近的類金屬，也是核反應爐中用來吸收中子的控制棒材料。" },
+            { n:6, s:"C", zh:"碳", en:"Carbon", m:"12.011", c:"nonmetal", g:14, ga:"4A", p:2, row:2, col:14, state:"固態", uses:"所有有機生命基礎、鑽石珠寶、石墨鉛筆芯、碳纖維複合材料。", fact:"擁有許多同素異形體，從最硬的鑽石到能導電的石墨烯都是純碳構成。" },
+            { n:7, s:"N", zh:"氮", en:"Nitrogen", m:"14.007", c:"nonmetal", g:15, ga:"5A", p:2, row:2, col:15, state:"氣態", uses:"食品包裝填充保鮮氣體、液態氮急速冷凍、製造氮肥與炸藥。", fact:"佔地球大氣體積約 78%，是蛋白質與 DNA 不可或缺的核心元素。" },
+            { n:8, s:"O", zh:"氧", en:"Oxygen", m:"15.999", c:"nonmetal", g:16, ga:"6A", p:2, row:2, col:16, state:"氣態", uses:"生物呼吸維生、醫療急救供氧、煉鋼助燃、火箭液態氧推進劑。", fact:"地殼中含量最多的元素（約46%），液態氧呈現迷人的淡藍色且具順磁性。" },
+            { n:9, s:"F", zh:"氟", en:"Fluorine", m:"18.998", c:"halogen", g:17, ga:"7A", p:2, row:2, col:17, state:"氣態", uses:"含氟牙膏預防蛀牙、鐵氟龍不沾鍋塗層、冷媒與半導體蝕刻氣體。", fact:"化學性質最活潑的非金屬元素，電負度最高，幾乎能與所有元素反應。" },
+            { n:10, s:"Ne", zh:"氖", en:"Neon", m:"20.180", c:"noble", g:18, ga:"8A", p:2, row:2, col:18, state:"氣態", uses:"五光十色的霓虹燈招牌、高壓指示燈、雷射與低溫冷卻劑。", fact:"通電時會發出明亮的橘紅色光芒，「霓虹燈」即得名於 Neon 的音譯。" },
+            { n:11, s:"Na", zh:"鈉", en:"Sodium", m:"22.990", c:"alkali", g:1, ga:"1A", p:3, row:3, col:1, state:"固態", uses:"食鹽（氯化鈉）、小蘇打（碳酸氫鈉）、黃光路燈（高壓鈉燈）。", fact:"遇水會劇烈反應並產生氫氣與高熱甚至起火，實驗室須保存在礦物油中。" },
+            { n:12, s:"Mg", zh:"鎂", en:"Magnesium", m:"24.305", c:"alkaline", g:2, ga:"2A", p:3, row:3, col:2, state:"固態", uses:"筆電與相機輕量化鎂合金外殼、煙火與信號彈、胃藥制酸劑。", fact:"燃燒時會發出極度耀眼的白光，也是植物葉綠素分子中心的關鍵元素。" },
+            { n:13, s:"Al", zh:"鋁", en:"Aluminium", m:"26.982", c:"post-transition", g:13, ga:"3A", p:3, row:3, col:13, state:"固態", uses:"鋁箔紙、飲料鋁罐、飛機機身結構、高壓電纜與門窗框架。", fact:"地殼中含量最豐富的金屬，表面會形成緻密氧化鋁保護膜防止生鏽。" },
+            { n:14, s:"Si", zh:"矽", en:"Silicon", m:"28.085", c:"metalloid", g:14, ga:"4A", p:3, row:3, col:14, state:"固態", uses:"半導體晶圓與電腦晶片、太陽能電池板、玻璃與建築矽利康。", fact:"台灣科技業的靈魂元素！地殼含量第二多，僅次於氧，是現代電子工業基石。" },
+            { n:15, s:"P", zh:"磷", en:"Phosphorus", m:"30.974", c:"nonmetal", g:15, ga:"5A", p:3, row:3, col:15, state:"固態", uses:"火柴盒側面紅磷摩擦面、農業磷肥、人體骨骼與牙齒（磷酸鈣）。", fact:"白磷燃點極低（約34°C）在空氣中會自燃發光（鬼火成因），紅磷則穩定安全。" },
+            { n:16, s:"S", zh:"硫", en:"Sulfur", m:"32.06", c:"nonmetal", g:16, ga:"6A", p:3, row:3, col:16, state:"固態", uses:"製造硫酸（工業之母）、輪胎橡膠硫化增加彈性、殺菌藥膏與火藥。", fact:"台灣陽明山大屯火山區常見的黃色結晶即為天然硫磺，燃燒有刺激性氣味。" },
+            { n:17, s:"Cl", zh:"氯", en:"Chlorine", m:"35.45", c:"halogen", g:17, ga:"7A", p:3, row:3, col:17, state:"氣態", uses:"自來水與游泳池殺菌消毒、漂白水、PVC塑膠管線製造。", fact:"黃綠色有強烈刺激性臭味的有毒氣體，與鈉結合卻成為每天必吃的食鹽。" },
+            { n:18, s:"Ar", zh:"氬", en:"Argon", m:"39.948", c:"noble", g:18, ga:"8A", p:3, row:3, col:18, state:"氣態", uses:"白熾燈泡填充保護氣體、電焊保護氣體（氬焊）、博物館珍貴文物保存。", fact:"空氣中含量最多的惰性氣體（約0.93%），英文原意為「懶惰」之意。" },
+            { n:19, s:"K", zh:"鉀", en:"Potassium", m:"39.098", c:"alkali", g:1, ga:"1A", p:4, row:4, col:1, state:"固態", uses:"植物生長三大要素之一（鉀肥）、維持人體神經傳導與心臟跳動。", fact:"比鈉更活潑，投入水中會立刻產生紫色火焰並劇烈反應，香蕉富含鉀離子。" },
+            { n:20, s:"Ca", zh:"鈣", en:"Calcium", m:"40.078", c:"alkaline", g:2, ga:"2A", p:4, row:4, col:2, state:"固態", uses:"人體骨骼與牙齒主要成分、建築水泥與石灰、大理石與粉筆（碳酸鈣）。", fact:"人體內含量最多的金屬元素，牛乳、小魚乾與深綠色蔬菜都富含鈣質。" },
+            { n:21, s:"Sc", zh:"鈧", en:"Scandium", m:"44.956", c:"transition", g:3, ga:"3B", p:4, row:4, col:3, state:"固態", uses:"高級自行車車架與棒球棒的鋁鈧合金、體育場高亮度金屬鹵化物燈。", fact:"門得列夫在建立週期表時曾精準預言它的存在（稱為類硼），後來果然被發現。" },
+            { n:22, s:"Ti", zh:"鈦", en:"Titanium", m:"47.867", c:"transition", g:4, ga:"4B", p:4, row:4, col:4, state:"固態", uses:"人工關節與植牙材料、航太飛機引擎、眼鏡框、防曬乳（二氧化鈦）。", fact:"具有極佳的生物相容性，人體不會排斥，且強度與鋼相當但重量輕了45%。" },
+            { n:23, s:"V", zh:"釩", en:"Vanadium", m:"50.942", c:"transition", g:5, ga:"5B", p:4, row:4, col:5, state:"固態", uses:"高強度工具鋼（鉻釩鋼扳手）、大型電網儲能用「全釩液流電池」。", fact:"釩離子在不同氧化態下會呈現紫、藍、綠、黃四種繽紛色彩，得名於北歐美神。" },
+            { n:24, s:"Cr", zh:"鉻", en:"Chromium", m:"51.996", c:"transition", g:6, ga:"6B", p:4, row:4, col:6, state:"固態", uses:"不鏽鋼抗腐蝕關鍵成分、汽車零件與水龍頭亮面電鍍、綠寶石顯色。", fact:"英文名源自希臘文「顏色」，紅寶石的紅色與祖母綠的綠色都來自微量的鉻。" },
+            { n:25, s:"Mn", zh:"錳", en:"Manganese", m:"54.938", c:"transition", g:7, ga:"7B", p:4, row:4, col:7, state:"固態", uses:"乾電池（二氧化錳）、煉鋼脫氧與增加耐磨度、電動車三元鋰電池。", fact:"鐵軌與保險箱常用高錳鋼製造，受到撞擊時表面反而會變得更加堅硬。" },
+            { n:26, s:"Fe", zh:"鐵", en:"Iron", m:"55.845", c:"transition", g:8, ga:"8B", p:4, row:4, col:8, state:"固態", uses:"建築鋼筋、汽車船舶機械製造、人體血紅素攜帶氧氣的核心。", fact:"地球核心主要由鐵與鎳組成，也是人類文明史上使用最廣泛的結構金屬。" },
+            { n:27, s:"Co", zh:"鈷", en:"Cobalt", m:"58.933", c:"transition", g:9, ga:"8B", p:4, row:4, col:9, state:"固態", uses:"手機與電動車鋰電池正極材料、強力磁鐵、陶瓷與玻璃的深藍色顏料（鈷藍）。", fact:"具有鐵磁性，維生素B12分子中也含有鈷，因此維生素B12呈現鮮紅色。" },
+            { n:28, s:"Ni", zh:"鎳", en:"Nickel", m:"58.693", c:"transition", g:10, ga:"8B", p:4, row:4, col:10, state:"固態", uses:"硬幣鑄造（如新台幣硬幣）、不鏽鋼合金、鎳氫充電電池與電鍍防鏽。", fact:"耐腐蝕性極佳，許多隕石（鐵隕石）中都含有高比例的鐵鎳合金。" },
+            { n:29, s:"Cu", zh:"銅", en:"Copper", m:"63.546", c:"transition", g:11, ga:"1B", p:4, row:4, col:11, state:"固態", uses:"電線與電路板導電材料、冷氣散熱銅管、青銅器與黃銅樂器。", fact:"少數天然呈現紅橙金屬光澤的金屬，導電與導熱性在所有金屬中僅次於銀。" },
+            { n:30, s:"Zn", zh:"鋅", en:"Zinc", m:"65.38", c:"transition", g:12, ga:"2B", p:4, row:4, col:12, state:"固態", uses:"鍍鋅鋼板（白鐵）防鏽、乾電池外殼、防曬乳氧化鋅、人體免疫必需微量元素。", fact:"與銅熔合可製成金黃色的黃銅，人體缺鋅會影響味覺與傷口癒合。" },
+            { n:31, s:"Ga", zh:"鎵", en:"Gallium", m:"69.723", c:"post-transition", g:13, ga:"3A", p:4, row:4, col:13, state:"固態", uses:"LED發光二極體（氮化鎵）、5G通訊與快充充電器晶片、雷射二極體。", fact:"熔點只有 29.76°C，放在手心裡就會被體溫融化成銀白色液體！" },
+            { n:32, s:"Ge", zh:"鍺", en:"Germanium", m:"72.630", c:"metalloid", g:14, ga:"4A", p:4, row:4, col:14, state:"固態", uses:"光纖通訊核心材料、紅外線夜視鏡頭、早期電晶體與太陽能電池。", fact:"因為紅外線可以穿透鍺晶體，因此常被製成熱像儀與紅外線光學透鏡。" },
+            { n:33, s:"As", zh:"砷", en:"Arsenic", m:"74.922", c:"metalloid", g:15, ga:"5A", p:4, row:4, col:15, state:"固態", uses:"砷化鎵高頻通訊晶片（手機射頻元件）、木材防腐劑、半導體摻雜劑。", fact:"三氧化二砷即為古代著名的毒藥「砒霜」，但在現代半導體工業卻非常重要。" },
+            { n:34, s:"Se", zh:"硒", en:"Selenium", m:"78.971", c:"nonmetal", g:16, ga:"6A", p:4, row:4, col:16, state:"固態", uses:"影印機與雷射印表機感光鼓、抗屑洗髮精、抗氧化保健食品。", fact:"具有「光電導性」，光照越強導電性越好，因此早期被用來製作曝光表。" },
+            { n:35, s:"Br", zh:"溴", en:"Bromine", m:"79.904", c:"halogen", g:17, ga:"7A", p:4, row:4, col:17, state:"液態", uses:"電子產品塑膠外殼阻燃劑、農業燻蒸劑、傳統底片感光乳劑（溴化銀）。", fact:"常溫常壓下唯一呈現「液態」的非金屬元素，為深紅棕色且極易揮發。" },
+            { n:36, s:"Kr", zh:"氪", en:"Krypton", m:"83.798", c:"noble", g:18, ga:"8A", p:4, row:4, col:18, state:"氣態", uses:"高級攝影閃光燈、機場跑道高穿透力導航燈、雙層隔熱玻璃填充氣體。", fact:"放電時發出明亮的白綠色光，超人漫畫中的故鄉「氪星」即借用了它的名字。" },
+            { n:37, s:"Rb", zh:"銣", en:"Rubidium", m:"85.468", c:"alkali", g:1, ga:"1A", p:5, row:5, col:1, state:"固態", uses:"高精度原子鐘（GPS衛星定位核心）、光電管、煙火紫色顯色劑。", fact:"極度活潑的鹼金屬，暴露在空氣中就會自燃，焰色反應呈現深紫紅色。" },
+            { n:38, s:"Sr", zh:"鍶", en:"Strontium", m:"87.62", c:"alkaline", g:2, ga:"2A", p:5, row:5, col:2, state:"固態", uses:"紅色煙火與信號彈顯色劑、敏感性牙膏（氯化鍶）、夜光塗料。", fact:"焰色反應會發出鮮豔的深紅色光芒，幾乎所有紅色煙火都少不了鍶化合物。" },
+            { n:39, s:"Y", zh:"釔", en:"Yttrium", m:"88.906", c:"transition", g:3, ga:"3B", p:5, row:5, col:3, state:"固態", uses:"白光LED螢光粉、YAG雷射水晶、高溫超導體材料與人造鑽石。", fact:"發現於瑞典小鎮「伊特比（Ytterby）」，該小鎮一口氣命名了釔、鐿、鋱、鉺四個元素。" },
+            { n:40, s:"Zr", zh:"鋯", en:"Zirconium", m:"91.224", c:"transition", g:4, ga:"4B", p:5, row:5, col:4, state:"固態", uses:"核反應爐燃料棒護套、全瓷冠假牙（二氧化鋯）、高硬度陶瓷刀。", fact:"幾乎不吸收熱中子且極耐高溫腐蝕，是核能發電廠不可或缺的結構材料。" },
+            { n:41, s:"Nb", zh:"鈮", en:"Niobium", m:"92.906", c:"transition", g:5, ga:"5B", p:5, row:5, col:5, state:"固態", uses:"大型粒子對撞機超導磁鐵、火箭噴嘴耐熱合金、高強度橋梁結構鋼。", fact:"經陽極處理後表面氧化膜能折射出彩虹般的金屬色彩，常被用來製作時尚飾品。" },
+            { n:42, s:"Mo", zh:"鉬", en:"Molybdenum", m:"95.95", c:"transition", g:6, ga:"6B", p:5, row:5, col:6, state:"固態", uses:"高強度合金鋼（鉻鉬鋼）、高溫潤滑劑（二硫化鉬）、人體酵素輔因子。", fact:"熔點高達 2,623°C，在極高溫下依然能保持極高強度，常用於飛彈與引擎零件。" },
+            { n:43, s:"Tc", zh:"鎝", en:"Technetium", m:"[98]", c:"transition", g:7, ga:"7B", p:5, row:5, col:7, state:"固態", uses:"醫院核子醫學骨骼與心臟掃描顯影劑（鎝-99m）。", fact:"週期表中原子序最小的「純人工合成放射性元素」，名稱源自希臘文「人造」。" },
+            { n:44, s:"Ru", zh:"釕", en:"Ruthenium", m:"101.07", c:"transition", g:8, ga:"8B", p:5, row:5, col:8, state:"固態", uses:"高密度硬碟磁碟塗層、高級鋼筆筆尖耐磨合金、太陽能電池染料。", fact:"屬於稀有的鉑系貴金屬，在電器接點中加入少量釕能大幅提高耐磨壽命。" },
+            { n:45, s:"Rh", zh:"銠", en:"Rhodium", m:"102.91", c:"transition", g:9, ga:"8B", p:5, row:5, col:9, state:"固態", uses:"汽車排氣管觸媒轉化器（淨化廢氣）、白金珠寶表面電鍍增亮。", fact:"世界上最昂貴的貴金屬之一，反光率極高且永不氧化變暗，白金戒指常鍍銠。" },
+            { n:46, s:"Pd", zh:"鈀", en:"Palladium", m:"106.42", c:"transition", g:10, ga:"8B", p:5, row:5, col:10, state:"固態", uses:"汽車觸媒轉化器、純化氫氣過濾膜、多層陶瓷電容（MLCC）與白金首飾。", fact:"具有驚人的吸氫能力，常溫下能吸收自身體積 900 倍的氫氣，宛如「氫氣海綿」。" },
+            { n:47, s:"Ag", zh:"銀", en:"Silver", m:"107.87", c:"transition", g:11, ga:"1B", p:5, row:5, col:11, state:"固態", uses:"高級珠寶銀飾、太陽能電池導電銀漿、抗菌敷料、高級鏡面反射層。", fact:"所有金屬中「導電性」與「導熱性」的第一名！遇到硫化物表面會氧化變黑。" },
+            { n:48, s:"Cd", zh:"鎘", en:"Cadmium", m:"112.41", c:"transition", g:12, ga:"2B", p:5, row:5, col:12, state:"固態", uses:"鎳鎘充電電池、核反應爐控制棒、量子點電視顯示技術（硒化鎘）。", fact:"具累積性重金屬毒性（曾引發日本痛痛病），現代電池已逐步淘汰並嚴格回收。" },
+            { n:49, s:"In", zh:"銦", en:"Indium", m:"114.82", c:"post-transition", g:13, ga:"3A", p:5, row:5, col:13, state:"固態", uses:"智慧型手機與液晶螢幕透明導電膜（ITO氧化銦錫）、低熔點焊料。", fact:"質地極軟，用指甲就能劃出痕跡，彎曲純銦棒時會發出類似哭泣的「銦鳴聲」。" },
+            { n:50, s:"Sn", zh:"錫", en:"Tin", m:"118.71", c:"post-transition", g:14, ga:"4A", p:5, row:5, col:14, state:"固態", uses:"電子電路板焊接焊錫、食品罐頭內壁鍍錫防鏽（馬口鐵）、青銅合金。", fact:"低溫（13.2°C以下）時銀白色的「白錫」會慢慢轉變成粉末狀的「灰錫」（錫疫）。" },
+            { n:51, s:"Sb", zh:"銻", en:"Antimony", m:"121.76", c:"metalloid", g:15, ga:"5A", p:5, row:5, col:15, state:"固態", uses:"衣物與塑膠阻燃劑、鉛酸蓄電池硬化合金、半導體紅外線偵測器。", fact:"少數凝固時體積會略微「膨脹」的物質（像水結冰一樣），適合用來鑄造精細字模。" },
+            { n:52, s:"Te", zh:"碲", en:"Tellurium", m:"127.60", c:"metalloid", g:16, ga:"6A", p:5, row:5, col:16, state:"固態", uses:"碲化鎘薄膜太陽能電池、熱電致冷晶片、改善鋼與銅的切削加工性。", fact:"名稱源自拉丁文「地球（Tellus）」，與硒、硫同族，在半導體與熱電材料中極具潛力。" },
+            { n:53, s:"I", zh:"碘", en:"Iodine", m:"126.90", c:"halogen", g:17, ga:"7A", p:5, row:5, col:17, state:"固態", uses:"醫療傷口消毒（優碘）、加碘食鹽預防甲狀腺腫大、偏光片製造。", fact:"常溫下是紫黑色有光澤的固體，加熱不經液態會直接「昇華」成美麗的紫色蒸氣。" },
+            { n:54, s:"Xe", zh:"氙", en:"Xenon", m:"131.29", c:"noble", g:18, ga:"8A", p:5, row:5, col:18, state:"氣態", uses:"汽車高亮度HID氙氣頭燈、電影院大型投影機燈泡、太空船離子推進器燃料。", fact:"極為稀有的惰性氣體，通電時發出接近太陽光的明亮藍白光，也是最重的穩定惰性氣體。" },
+            { n:55, s:"Cs", zh:"銫", en:"Cesium", m:"132.91", c:"alkali", g:1, ga:"1A", p:6, row:6, col:1, state:"固態", uses:"國際標準時間定義的「銫原子鐘」（誤差千萬年不到一秒）、石油鑽探液。", fact:"金黃色的柔軟金屬，熔點僅 28.5°C，化學性質極度活潑，遇冷水就會劇烈爆炸。" },
+            { n:56, s:"Ba", zh:"鋇", en:"Barium", m:"137.33", c:"alkaline", g:2, ga:"2A", p:6, row:6, col:2, state:"固態", uses:"醫院腸胃道X光顯影劑（硫酸鋇「鋇餐」）、綠色煙火顯色劑、真空管吸氣劑。", fact:"可溶性鋇鹽有劇毒，但硫酸鋇完全不溶於水與胃酸，因此能安全作為消化道造影劑。" },
+            // Lanthanides (Row 9 in layout)
+            { n:57, s:"La", zh:"鑭", en:"Lanthanum", m:"138.91", c:"lanthanide", g:3, ga:"3B", p:6, row:9, col:3, state:"固態", uses:"高折射率相機鏡頭玻璃、油電混合車鎳氫電池負極、打火機打火石。", fact:"鑭系元素的領頭羊，名字源自希臘文「隱藏」，因為它當初隱藏在鈰礦石中被發現。" },
+            { n:58, s:"Ce", zh:"鈰", en:"Cerium", m:"140.12", c:"lanthanide", g:3, ga:"3B", p:6, row:9, col:4, state:"固態", uses:"手機螢幕與光學玻璃精密拋光粉（氧化鈰）、打火機火石、自潔烤箱塗層。", fact:"含量最豐富的稀土元素，在地殼中的含量甚至比銅和鉛還要多。" },
+            { n:59, s:"Pr", zh:"鐠", en:"Praseodymium", m:"140.91", c:"lanthanide", g:3, ga:"3B", p:6, row:9, col:5, state:"固態", uses:"飛機引擎高強度鎂合金、吹玻璃工人的護目鏡、強力永磁體添加劑。", fact:"化合物常呈現鮮豔的蘋果綠色，能過濾焊接與吹玻璃時產生的刺眼黃光。" },
+            { n:60, s:"Nd", zh:"釹", en:"Neodymium", m:"144.24", c:"lanthanide", g:3, ga:"3B", p:6, row:9, col:6, state:"固態", uses:"地表最強「釹鐵硼強力磁鐵」（耳機、硬碟、電動車馬達、風力發電機）。", fact:"一小塊釹磁鐵就能吸起自身重量數百倍的鐵塊，現代微型化電子產品都離不開它。" },
+            { n:61, s:"Pm", zh:"鉕", en:"Promethium", m:"[145]", c:"lanthanide", g:3, ga:"3B", p:6, row:9, col:7, state:"固態", uses:"太空探測器長效核電池、發光塗料與厚度測量儀。", fact:"所有鑭系元素中唯一沒有穩定同位素的放射性元素，以盜火英雄「普羅米修斯」命名。" },
+            { n:62, s:"Sm", zh:"釤", en:"Samarium", m:"150.36", c:"lanthanide", g:3, ga:"3B", p:6, row:9, col:8, state:"固態", uses:"耐高溫「釤鈷磁鐵」（航太與精密感測器）、癌症疼痛緩解放射性藥物。", fact:"釤鈷磁鐵雖然磁力略遜於釹磁鐵，但在高達 300°C 的高溫下仍不會消磁。" },
+            { n:63, s:"Eu", zh:"銪", en:"Europium", m:"151.96", c:"lanthanide", g:3, ga:"3B", p:6, row:9, col:9, state:"固態", uses:"歐元紙鈔紫外線防偽螢光粉、LED與螢幕紅色螢光粉。", fact:"所有稀土元素中最活潑、最軟的一種，在紫外光照射下會發出鮮豔的紅光或藍光。" },
+            { n:64, s:"Gd", zh:"釓", en:"Gadolinium", m:"157.25", c:"lanthanide", g:3, ga:"3B", p:6, row:9, col:10, state:"固態", uses:"醫院核磁共振(MRI)靜脈注射顯影劑、磁製冷材料、核反應爐中子吸收劑。", fact:"具有極強的順磁性，能大幅提升 MRI 醫學影像的清晰度，幫助醫師精準診斷。" },
+            { n:65, s:"Tb", zh:"鋱", en:"Terbium", m:"158.93", c:"lanthanide", g:3, ga:"3B", p:6, row:9, col:11, state:"固態", uses:"省電燈泡與顯示器綠色螢光粉、聲納系統磁致伸縮合金。", fact:"歐元紙鈔防偽油墨中的綠色螢光就是來自鋱化合物。" },
+            { n:66, s:"Dy", zh:"鏑", en:"Dysprosium", m:"162.50", c:"lanthanide", g:3, ga:"3B", p:6, row:9, col:12, state:"固態", uses:"電動車馬達釹磁鐵耐高溫添加劑、光碟片儲存材料。", fact:"在電動車高溫運作環境下，加入少量鏑能防止釹磁鐵失去磁性。" },
+            { n:67, s:"Ho", zh:"鈥", en:"Holmium", m:"164.93", c:"lanthanide", g:3, ga:"3B", p:6, row:9, col:13, state:"固態", uses:"醫療微創手術雷射（治療結石與前列腺）、超高磁場磁極導磁材料。", fact:"擁有所有自然元素中最高的「磁矩」，能產生極強的人造磁場。" },
+            { n:68, s:"Er", zh:"鉺", en:"Erbium", m:"167.26", c:"lanthanide", g:3, ga:"3B", p:6, row:9, col:14, state:"固態", uses:"海底光纖通訊訊號放大器（摻鉺光纖）、醫美飛梭雷射、粉紅色玻璃著色劑。", fact:"全球跨洋網際網路光纖每隔數十公里就需要摻鉺光纖放大器來維持光訊號強度。" },
+            { n:69, s:"Tm", zh:"銩", en:"Thulium", m:"168.93", c:"lanthanide", g:3, ga:"3B", p:6, row:9, col:15, state:"固態", uses:"攜帶式醫用X光機放射源、外科手術雷射、高溫超導材料。", fact:"自然界中最稀有的穩定稀土元素之一，名稱源自古希臘傳說中的極北之地「圖勒」。" },
+            { n:70, s:"Yb", zh:"鐿", en:"Ytterbium", m:"173.05", c:"lanthanide", g:3, ga:"3B", p:6, row:9, col:16, state:"固態", uses:"工業金屬切割高功率光纖雷射、超精密光學原子鐘、不鏽鋼晶粒細化。", fact:"鐿原子鐘的精準度甚至超越了傳統銫原子鐘，在宇宙年齡內誤差不到一秒。" },
+            { n:71, s:"Lu", zh:"鎦", en:"Lutetium", m:"174.97", c:"lanthanide", g:3, ga:"3B", p:6, row:9, col:17, state:"固態", uses:"正子斷層掃描(PET)閃爍晶體探測器、石油裂解催化劑、靶向癌症治療。", fact:"鑭系元素中原子序最大、密度最高且最堅硬的金屬，名稱源自巴黎的拉丁古名。" },
+            // Back to Period 6 (Cols 4-18)
+            { n:72, s:"Hf", zh:"鉿", en:"Hafnium", m:"178.49", c:"transition", g:4, ga:"4B", p:6, row:6, col:4, state:"固態", uses:"先進電腦CPU電晶體高介電絕緣層（High-k）、核潛艇反應爐控制棒。", fact:"化學性質與鋯極為相似，但吸中子能力卻與鋯完全相反，常作為核電廠安全控制棒。" },
+            { n:73, s:"Ta", zh:"鉭", en:"Tantalum", m:"180.95", c:"transition", g:5, ga:"5B", p:6, row:6, col:5, state:"固態", uses:"智慧型手機微型高容量鉭質電容器、外科手術植入鋼板與縫合線。", fact:"抗酸鹼腐蝕能力極強，常溫下連王水都無法腐蝕它，且對人體組織完全無刺激。" },
+            { n:74, s:"W", zh:"鎢", en:"Tungsten", m:"183.84", c:"transition", g:6, ga:"6B", p:6, row:6, col:6, state:"固態", uses:"傳統燈泡燈絲、工業切削碳化鎢鑽頭、穿甲彈芯與飛鏢配重。", fact:"所有純金屬中「熔點最高」（3,422°C），代號 W 來自德文礦物名 Wolfram。" },
+            { n:75, s:"Re", zh:"錸", en:"Rhenium", m:"186.21", c:"transition", g:7, ga:"7B", p:6, row:6, col:7, state:"固態", uses:"噴射戰鬥機與客機渦輪引擎高溫葉片（鎳錸超合金）、石油重整催化劑。", fact:"最後一個被發現的穩定自然元素（1925年），熔點僅次於鎢，極耐高溫蠕變。" },
+            { n:76, s:"Os", zh:"鋨", en:"Osmium", m:"190.23", c:"transition", g:8, ga:"8B", p:6, row:6, col:8, state:"固態", uses:"高級自來水筆筆尖耐磨合金、電氣開關接點、指紋顯影劑。", fact:"地球上「密度最高」的自然元素（22.59 g/cm³），比鉛還要重將近兩倍！" },
+            { n:77, s:"Ir", zh:"銥", en:"Iridium", m:"192.22", c:"transition", g:9, ga:"8B", p:6, row:6, col:9, state:"固態", uses:"汽車長效銥合金火星塞、OLED顯示器發光材料、標準公尺原器合金。", fact:"地殼中極為稀少，但在6600萬年前恐龍滅絕地層中富含銥，證實了小行星撞擊假說。" },
+            { n:78, s:"Pt", zh:"鉑", en:"Platinum", m:"195.08", c:"transition", g:10, ga:"8B", p:6, row:6, col:10, state:"固態", uses:"白金婚戒珠寶、氫燃料電池催化劑、抗癌藥物（順鉑）、實驗室坩堝。", fact:"俗稱「白金」，化學性質極穩定，即使在高溫下也不會氧化，是非常珍貴的催化劑。" },
+            { n:79, s:"Au", zh:"金", en:"Gold", m:"196.97", c:"transition", g:11, ga:"1B", p:6, row:6, col:11, state:"固態", uses:"黃金飾品與金融儲備、手機與晶片內部抗腐蝕金線接點、太空人面罩鍍膜。", fact:"延展性最好的金屬！1克純金可以打成 1 平方公尺的金箔，或拉成數公里細絲。" },
+            { n:80, s:"Hg", zh:"汞", en:"Mercury", m:"200.59", c:"transition", g:12, ga:"2B", p:6, row:6, col:12, state:"液態", uses:"傳統血壓計與溫度計（已逐步禁用）、日光燈管內微量汞蒸氣、牙科銀粉。", fact:"俗稱「水銀」，常溫常壓下唯一呈現「液態」的金屬元素，蒸氣具有神經毒性。" },
+            { n:81, s:"Tl", zh:"鉈", en:"Thallium", m:"204.38", c:"post-transition", g:13, ga:"3A", p:6, row:6, col:13, state:"固態", uses:"特殊光學玻璃、紅外線偵測器、心臟醫學顯影劑（鉈-201）。", fact:"無色無味但具有極高毒性，在歷史上曾被稱為「毒藥之王」，現已嚴格管制。" },
+            { n:82, s:"Pb", zh:"鉛", en:"Lead", m:"207.2", c:"post-transition", g:14, ga:"4A", p:6, row:6, col:14, state:"固態", uses:"汽車電瓶（鉛酸蓄電池）、醫院X光室防輻射鉛衣與鉛板、釣魚鉛錘。", fact:"原子序最大的穩定（非放射性）元素，密度高且能有效阻擋 X 光與伽馬射線。" },
+            { n:83, s:"Bi", zh:"鉍", en:"Bismuth", m:"208.98", c:"post-transition", g:15, ga:"5A", p:6, row:6, col:15, state:"固態", uses:"腸胃止瀉藥（次水楊酸鉍）、無毒環保子彈與釣具、消防灑水器低熔點保險絲。", fact:"重金屬中極少數幾乎無毒的元素，實驗室結晶時會形成階梯狀且表面呈彩虹色澤的晶體。" },
+            { n:84, s:"Po", zh:"釙", en:"Polonium", m:"[209]", c:"post-transition", g:16, ga:"6A", p:6, row:6, col:16, state:"固態", uses:"工業消除靜電刷、太空衛星熱電偶熱源。", fact:"居里夫婦於 1898 年發現的第一個放射性元素，居里夫人以祖國「波蘭（Poland）」命名。" },
+            { n:85, s:"At", zh:"砈", en:"Astatine", m:"[210]", c:"halogen", g:17, ga:"7A", p:6, row:6, col:17, state:"固態", uses:"前沿核子醫學「靶向阿爾法癌症治療」研究。", fact:"地球地殼中含量最稀少的自然元素，任何時刻全球地殼中的砈總量不到 1 克！" },
+            { n:86, s:"Rn", zh:"氡", en:"Radon", m:"[222]", c:"noble", g:18, ga:"8A", p:6, row:6, col:18, state:"氣態", uses:"地震水文前兆監測、地質水脈追蹤研究。", fact:"無色無味的放射性惰性氣體，由土壤岩石中的鈾衰變產生，密閉地下室需注意通風。" },
+            { n:87, s:"Fr", zh:"鍅", en:"Francium", m:"[223]", c:"alkali", g:1, ga:"1A", p:7, row:7, col:1, state:"固態", uses:"基礎原子物理與量子光學科學研究。", fact:"半衰期最長只有 22 分鐘，極度不穩定，從未有人能收集到肉眼可見的純鍅塊。" },
+            { n:88, s:"Ra", zh:"鐳", en:"Radium", m:"[226]", c:"alkaline", g:2, ga:"2A", p:7, row:7, col:2, state:"固態", uses:"早期夜光手錶塗料（現已停用）、部分骨骼轉移癌症的放射性治療（鐳-223）。", fact:"居里夫婦從數噸瀝青鈾礦中辛苦提煉出，在黑暗中會發出微弱的藍綠色螢光。" },
+            // Actinides (Row 10 in layout)
+            { n:89, s:"Ac", zh:"錒", en:"Actinium", m:"[227]", c:"actinide", g:3, ga:"3B", p:7, row:10, col:3, state:"固態", uses:"中子源、癌症靶向放射性治療藥物（錒-225）。", fact:"錒系元素的首個元素，放射性極強，在黑暗中會使周圍空氣電離而發出淡藍光。" },
+            { n:90, s:"Th", zh:"釷", en:"Thorium", m:"232.04", c:"actinide", g:3, ga:"3B", p:7, row:10, col:4, state:"固態", uses:"次世代安全「釷基熔鹽核反應爐」潛力燃料、高耐溫鎂釷合金、氣燈紗罩。", fact:"地殼含量比鈾豐富約 3 倍，被科學界視為未來更安全、核廢料更少的潛力核能燃料。" },
+            { n:91, s:"Pa", zh:"鏷", en:"Protactinium", m:"231.04", c:"actinide", g:3, ga:"3B", p:7, row:10, col:5, state:"固態", uses:"海洋沈積物年代測定與基礎核物理研究。", fact:"極為稀有的放射性金屬，意為「錒的祖先」，因為它會衰變成錒。" },
+            { n:92, s:"U", zh:"鈾", en:"Uranium", m:"238.03", c:"actinide", g:3, ga:"3B", p:7, row:10, col:6, state:"固態", uses:"核能發電廠核分裂燃料（鈾-235）、貧鈾裝甲與船艦配重。", fact:"自然界中能大量開採的原子序最大元素，1公斤鈾-235裂變釋放的能量相當於 2,700 噸煤。" },
+            { n:93, s:"Np", zh:"錼", en:"Neptunium", m:"[237]", c:"actinide", g:3, ga:"3B", p:7, row:10, col:7, state:"固態", uses:"高能中子探測器、核反應爐副產物研究。", fact:"第一個被人類合成出來的「超鈾元素」（1940年），以太陽系第八顆行星「海王星」命名。" },
+            { n:94, s:"Pu", zh:"鈽", en:"Plutonium", m:"[244]", c:"actinide", g:3, ga:"3B", p:7, row:10, col:8, state:"固態", uses:"深空探測器（如航海家號、好奇號火星車）放射性同位素核電池燃料。", fact:"以冥王星（Pluto）命名，鈽-238 衰變產生的熱能為遠離太陽的太空船提供數十年電力。" },
+            { n:95, s:"Am", zh:"鋂", en:"Americium", m:"[243]", c:"actinide", g:3, ga:"3B", p:7, row:10, col:9, state:"固態", uses:"家用與建築物「離子式煙霧偵測器」核心感測元件。", fact:"你家天花板上的煙霧警報器裡可能就含有微量的鋂-241，當煙霧阻斷離子流就會鳴響！" },
+            { n:96, s:"Cm", zh:"鋦", en:"Curium", m:"[247]", c:"actinide", g:3, ga:"3B", p:7, row:10, col:10, state:"固態", uses:"火星探測車岩石成分分析儀（阿爾法粒子X射線光譜儀）放射源。", fact:"為紀念放射性研究先驅「居里夫婦（Pierre & Marie Curie）」而命名。" },
+            { n:97, s:"Bk", zh:"鉳", en:"Berkelium", m:"[247]", c:"actinide", g:3, ga:"3B", p:7, row:10, col:11, state:"固態", uses:"合成更重超重元素（如 117 號元素 Ts）的靶材。", fact:"1949 年在美國加州大學柏克萊分校（Berkeley）合成，因此以該城市命名。" },
+            { n:98, s:"Cf", zh:"鉲", en:"Californium", m:"[251]", c:"actinide", g:3, ga:"3B", p:7, row:10, col:12, state:"固態", uses:"核反應爐啟動中子源、機場爆炸物安檢儀、金礦與油井探測。", fact:"極強的中子發射源，1微克鉲-252 每分鐘能釋放超過一億個中子，造價極其昂貴。" },
+            { n:99, s:"Es", zh:"鑀", en:"Einsteinium", m:"[252]", c:"actinide", g:3, ga:"3B", p:7, row:10, col:13, state:"固態", uses:"合成超重元素（如 101 號元素 Md）與重離子物理實驗。", fact:"1952 年在首次氫彈試爆的殘骸塵埃中意外發現，為紀念物理學家愛因斯坦而命名。" },
+            { n:100, s:"Fm", zh:"鐨", en:"Fermium", m:"[257]", c:"actinide", g:3, ga:"3B", p:7, row:10, col:14, state:"固態", uses:"純科學研究（探討重原子核結構）。", fact:"同樣在氫彈試爆殘骸中發現，以建造世界首座核反應爐的物理學家費米（Fermi）命名。" },
+            { n:101, s:"Md", zh:"鍆", en:"Mendelevium", m:"[258]", c:"actinide", g:3, ga:"3B", p:7, row:10, col:15, state:"固態", uses:"重元素化學性質基礎研究。", fact:"為致敬元素週期表之父「門得列夫（Mendeleev）」而命名，每次合成僅能得到數個原子。" },
+            { n:102, s:"No", zh:"鍩", en:"Nobelium", m:"[259]", c:"actinide", g:3, ga:"3B", p:7, row:10, col:16, state:"固態", uses:"核物理與超重元素化學性質研究。", fact:"以諾貝爾獎創辦人阿爾弗雷德·諾貝爾（Alfred Nobel）命名。" },
+            { n:103, s:"Lr", zh:"鐒", en:"Lawrencium", m:"[266]", c:"actinide", g:3, ga:"3B", p:7, row:10, col:17, state:"固態", uses:"基礎核物理科學研究。", fact:"錒系元素的最後一位成員，以迴旋加速器發明人歐內斯特·勞倫斯（Lawrence）命名。" },
+            // Back to Period 7 Superheavy Elements (Cols 4-18)
+            { n:104, s:"Rf", zh:"鑪", en:"Rutherfordium", m:"[267]", c:"transition", g:4, ga:"4B", p:7, row:7, col:4, state:"固態", uses:"僅供粒子加速器核物理研究。", fact:"第一個「超錒系元素」，以發現原子核的物理學家盧瑟福（Rutherford）命名。" },
+            { n:105, s:"Db", zh:"𨧀", en:"Dubnium", m:"[268]", c:"transition", g:5, ga:"5B", p:7, row:7, col:5, state:"固態", uses:"僅供粒子加速器核物理研究。", fact:"以俄羅斯核物理研究重鎮「杜布納（Dubna）」命名。" },
+            { n:106, s:"Sg", zh:"𨭎", en:"Seaborgium", m:"[269]", c:"transition", g:6, ga:"6B", p:7, row:7, col:6, state:"固態", uses:"僅供粒子加速器核物理研究。", fact:"歷史上第一個以「當時仍在世的科學家」（核化學家西博格 Seaborg）命名的元素。" },
+            { n:107, s:"Bh", zh:"𨨏", en:"Bohrium", m:"[270]", c:"transition", g:7, ga:"7B", p:7, row:7, col:7, state:"固態", uses:"僅供粒子加速器核物理研究。", fact:"以提出原子量子模型的丹麥物理學家尼爾斯·波耳（Niels Bohr）命名。" },
+            { n:108, s:"Hs", zh:"𨭆", en:"Hassium", m:"[277]", c:"transition", g:8, ga:"8B", p:7, row:7, col:8, state:"固態", uses:"僅供粒子加速器核物理研究。", fact:"在德國達姆施塔特重離子研究所合成，以所在的德國「黑森邦（Hesse）」命名。" },
+            { n:109, s:"Mt", zh:"䥑", en:"Meitnerium", m:"[278]", c:"transition", g:9, ga:"8B", p:7, row:7, col:9, state:"固態", uses:"僅供粒子加速器核物理研究。", fact:"為紀念發現核分裂理論的奧地利女物理學家莉澤·邁特納（Lise Meitner）而命名。" },
+            { n:110, s:"Ds", zh:"鐽", en:"Darmstadtium", m:"[281]", c:"transition", g:10, ga:"8B", p:7, row:7, col:10, state:"固態", uses:"僅供粒子加速器核物理研究。", fact:"1994 年在德國達姆施塔特（Darmstadt）合成，以該城市命名。" },
+            { n:111, s:"Rg", zh:"錀", en:"Roentgenium", m:"[282]", c:"transition", g:11, ga:"1B", p:7, row:7, col:11, state:"固態", uses:"僅供粒子加速器核物理研究。", fact:"以發現 X 射線並獲得首屆諾貝爾物理學獎的倫琴（Röntgen）命名。" },
+            { n:112, s:"Cn", zh:"鎶", en:"Copernicium", m:"[285]", c:"transition", g:12, ga:"2B", p:7, row:7, col:12, state:"未知", uses:"僅供粒子加速器核物理研究。", fact:"以提出日心說的天文學家哥白尼（Copernicus）命名，科學家推測它常溫下可能是氣態或揮發性液體。" },
+            { n:113, s:"Nh", zh:"鉨", en:"Nihonium", m:"[286]", c:"post-transition", g:13, ga:"3A", p:7, row:7, col:13, state:"固態", uses:"僅供粒子加速器核物理研究。", fact:"亞洲科學家（日本理化學研究所）發現並命名的第一個元素，源自日本的日文發音 Nihon。" },
+            { n:114, s:"Fl", zh:"鈇", en:"Flerovium", m:"[289]", c:"post-transition", g:14, ga:"4A", p:7, row:7, col:14, state:"固態", uses:"僅供粒子加速器核物理研究。", fact:"以蘇聯核物理學家弗列羅夫（Flerov）命名，科學家推測它位於核物理「穩定島」邊緣。" },
+            { n:115, s:"Mc", zh:"鏌", en:"Moscovium", m:"[290]", c:"post-transition", g:15, ga:"5A", p:7, row:7, col:15, state:"固態", uses:"僅供粒子加速器核物理研究。", fact:"由美俄科研團隊合作發現，以杜布納研究所所在的「莫斯科州（Moscow）」命名。" },
+            { n:116, s:"Lv", zh:"鉝", en:"Livermorium", m:"[293]", c:"post-transition", g:16, ga:"6A", p:7, row:7, col:16, state:"固態", uses:"僅供粒子加速器核物理研究。", fact:"以美國勞倫斯利弗莫爾國家實驗室（Livermore）命名，半衰期僅數十毫秒。" },
+            { n:117, s:"Ts", zh:"鿬", en:"Tennessine", m:"[294]", c:"halogen", g:17, ga:"7A", p:7, row:7, col:17, state:"固態", uses:"僅供粒子加速器核物理研究。", fact:"以美國橡樹嶺國家實驗室所在的「田納西州（Tennessee）」命名，是目前倒數第二個發現的元素。" },
+            { n:118, s:"Og", zh:"鿫", en:"Oganesson", m:"[294]", c:"noble", g:18, ga:"8A", p:7, row:7, col:18, state:"未知", uses:"僅供粒子加速器核物理研究。", fact:"目前週期表最後一個元素！以超重元素合成大師奧加涅相（Oganessian）命名，推測常溫下可能是固體。" }
+        ];
+
+        /**
+         * Scope Definitions for Flashcards, Random Quiz, and Fill-in-the-Blank
+         * Note: Main group scopes (1A~8A) exclude superheavy synthetic elements 113~118 (n <= 86)
+         */
+        const SCOPES = [
+            { id: '1A', label: '1A 族（鹼金屬 + 氫）', filter: e => e.ga === '1A' && e.n <= 86 },
+            { id: '2A', label: '2A 族（鹼土金屬）', filter: e => e.ga === '2A' && e.n <= 86 },
+            { id: '3A', label: '3A 族（硼族，不含113 Nh）', filter: e => e.ga === '3A' && e.n <= 86 },
+            { id: '4A', label: '4A 族（碳族，不含114 Fl）', filter: e => e.ga === '4A' && e.n <= 86 },
+            { id: '5A', label: '5A 族（氮族，不含115 Mc）', filter: e => e.ga === '5A' && e.n <= 86 },
+            { id: '6A', label: '6A 族（氧族，不含116 Lv）', filter: e => e.ga === '6A' && e.n <= 86 },
+            { id: '7A', label: '7A 族（鹵素，不含117 Ts）', filter: e => e.ga === '7A' && e.n <= 86 },
+            { id: '8A', label: '8A 族（惰性氣體，不含118 Og）', filter: e => e.ga === '8A' && e.n <= 86 },
+            { id: 'mainA', label: '主族元素總複習 (1A ~ 8A，不含113~118)', filter: e => ['1A','2A','3A','4A','5A','6A','7A','8A'].includes(e.ga) && e.n <= 86 },
+            { id: 'first20', label: '國中必背：前 20 號元素 (H ~ Ca)', filter: e => e.n <= 20 },
+            { id: 'first36', label: '高中基礎：前 36 號元素 (H ~ Kr)', filter: e => e.n <= 36 },
+            { id: 'transition', label: '過渡金屬 (B族元素)', filter: e => e.c === 'transition' },
+            { id: 'all', label: '全部 118 個元素', filter: () => true }
+        ];
+
+        // Global State Variables
+        let currentModalElementIndex = 0;
+        let fcDeck = [];
+        let fcIndex = 0;
+        let fcFlipped = false;
+        let fcFrontMode = 'symbol'; // 'symbol' or 'chinese'
+
+        let quizPool = [];
+        let currentQuizElement = null;
+        let currentQuizDirection = 'sym2zh'; // 'sym2zh' or 'zh2sym'
+        let quizStats = { correct: 0, total: 0, streak: 0 };
+        let quizMistakes = new Map();
+        let quizWaitingNext = false;
+
+        let fillTargetElements = new Set();
+
+        /**
+         * Initialization on Window Load
+         */
+        window.onload = function () {
+            populateScopeDropdowns();
+            renderCategoryLegend();
+            renderExplorerTable();
+            initFlashcards();
+            startQuiz();
+            initFillTable();
+
+            // Support Enter key in Quiz Input
+            const quizInput = document.getElementById('quiz-input');
+            quizInput.addEventListener('keydown', function (e) {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    if (quizWaitingNext) {
+                        nextQuizQuestion();
+                    } else {
+                        submitQuizAnswer();
+                    }
+                }
+            });
+
+            // Keyboard arrow support for Flashcards & Modal
+            document.addEventListener('keydown', function (e) {
+                const modalOpen = !document.getElementById('element-modal').classList.contains('hidden');
+                if (modalOpen) {
+                    if (e.key === 'Escape') closeElementModal();
+                    if (e.key === 'ArrowLeft') navigateModalElement(-1);
+                    if (e.key === 'ArrowRight') navigateModalElement(1);
+                    return;
+                }
+
+                const fcPageActive = !document.getElementById('page-flashcards').classList.contains('hidden');
+                if (fcPageActive) {
+                    if (e.key === 'ArrowLeft') prevFlashcard();
+                    if (e.key === 'ArrowRight') nextFlashcard();
+                    if (e.key === ' ') {
+                        e.preventDefault();
+                        flipCard();
+                    }
+                }
+            });
+        };
+
+        /**
+         * Tab Navigation Switcher
+         */
+        function switchTab(tabId) {
+            document.querySelectorAll('.page-section').forEach(sec => sec.classList.add('hidden'));
+            document.getElementById('page-' + tabId).classList.remove('hidden');
+
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.classList.remove('bg-white', 'text-indigo-700', 'shadow');
+                btn.classList.add('text-white', 'hover:bg-white/15');
+            });
+
+            const activeBtn = document.getElementById('tab-' + tabId);
+            activeBtn.classList.remove('text-white', 'hover:bg-white/15');
+            activeBtn.classList.add('bg-white', 'text-indigo-700', 'shadow');
+
+            if (tabId === 'quiz') {
+                setTimeout(() => document.getElementById('quiz-input').focus(), 100);
+            }
+        }
+
+        /**
+         * Populate Scope Selectors across Pages 2, 3, 4
+         */
+        function populateScopeDropdowns() {
+            const selectors = ['fc-scope', 'quiz-scope', 'fill-scope'];
+            selectors.forEach(id => {
+                const select = document.getElementById(id);
+                select.innerHTML = '';
+                SCOPES.forEach(scope => {
+                    const opt = document.createElement('option');
+                    opt.value = scope.id;
+                    opt.textContent = scope.label;
+                    select.appendChild(opt);
+                });
+            });
+            // Set sensible defaults
+            document.getElementById('fc-scope').value = '1A';
+            document.getElementById('quiz-scope').value = 'first20';
+            document.getElementById('fill-scope').value = '1A';
+        }
+
+        /**
+         * Show Non-intrusive Toast Message
+         */
+        let toastTimer = null;
+        function showToast(msg, type = 'info') {
+            const box = document.getElementById('toast-box');
+            const icon = document.getElementById('toast-icon');
+            const text = document.getElementById('toast-msg');
+
+            text.textContent = msg;
+            if (type === 'success') {
+                icon.className = 'fa-solid fa-circle-check text-emerald-400';
+            } else if (type === 'warning') {
+                icon.className = 'fa-solid fa-lightbulb text-amber-400';
+            } else {
+                icon.className = 'fa-solid fa-circle-info text-sky-400';
+            }
+
+            box.classList.remove('opacity-0', 'translate-y-4');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                box.classList.add('opacity-0', 'translate-y-4');
+            }, 2600);
+        }
+
+        /* =====================================================================
+           PAGE 1: PERIODIC TABLE EXPLORER LOGIC
+           ===================================================================== */
+        function renderCategoryLegend() {
+            const legend = document.getElementById('category-legend');
+            legend.innerHTML = '<span class="text-slate-500 font-bold mr-1">元素分類圖例：</span>';
+
+            Object.entries(CATEGORIES).forEach(([key, cat]) => {
+                const btn = document.createElement('button');
+                btn.className = `px-2.5 py-1 rounded-lg border ${cat.bg} ${cat.border} ${cat.text} hover:opacity-80 transition cursor-pointer flex items-center gap-1.5`;
+                btn.innerHTML = `<span class="w-2 h-2 rounded-full bg-current opacity-60"></span><span>${cat.name}</span>`;
+                btn.onclick = () => filterByCategory(key);
+                legend.appendChild(btn);
+            });
+        }
+
+        function renderExplorerTable() {
+            const mainGrid = document.getElementById('explorer-main-grid');
+            const fblockGrid = document.getElementById('explorer-fblock-grid');
+            mainGrid.innerHTML = '';
+            fblockGrid.innerHTML = '';
+
+            // Add Lanthanide / Actinide placeholder markers in main grid (row 6 col 3 & row 7 col 3)
+            const laMarker = document.createElement('div');
+            laMarker.style.gridRow = 6;
+            laMarker.style.gridColumn = 3;
+            laMarker.className = 'rounded-lg bg-pink-100/80 border border-pink-300 text-pink-900 flex flex-col items-center justify-center text-[10px] font-bold p-1 text-center';
+            laMarker.innerHTML = '<span>57-71</span><span>鑭系</span>';
+            mainGrid.appendChild(laMarker);
+
+            const acMarker = document.createElement('div');
+            acMarker.style.gridRow = 7;
+            acMarker.style.gridColumn = 3;
+            acMarker.className = 'rounded-lg bg-fuchsia-100/80 border border-fuchsia-300 text-fuchsia-900 flex flex-col items-center justify-center text-[10px] font-bold p-1 text-center';
+            acMarker.innerHTML = '<span>89-103</span><span>錒系</span>';
+            mainGrid.appendChild(acMarker);
+
+            // F-block side labels
+            const fLaLabel = document.createElement('div');
+            fLaLabel.style.gridRow = 1;
+            fLaLabel.style.gridColumn = '1 / span 2';
+            fLaLabel.className = 'flex items-center justify-end pr-2 text-xs font-bold text-pink-700';
+            fLaLabel.textContent = '鑭系元素 ➔';
+            fblockGrid.appendChild(fLaLabel);
+
+            const fAcLabel = document.createElement('div');
+            fAcLabel.style.gridRow = 2;
+            fAcLabel.style.gridColumn = '1 / span 2';
+            fAcLabel.className = 'flex items-center justify-end pr-2 text-xs font-bold text-fuchsia-700';
+            fAcLabel.textContent = '錒系元素 ➔';
+            fblockGrid.appendChild(fAcLabel);
+
+            ELEMENTS.forEach((el, idx) => {
+                const cat = CATEGORIES[el.c];
+                const card = document.createElement('button');
+                card.id = `exp-el-${el.n}`;
+                card.dataset.cat = el.c;
+                card.dataset.search = `${el.n} ${el.s.toLowerCase()} ${el.zh} ${el.en.toLowerCase()}`;
+                card.className = `element-card rounded-lg border ${cat.bg} ${cat.border} ${cat.text} p-1 flex flex-col justify-between items-center text-center shadow-xs cursor-pointer focus:outline-none focus:ring-2 focus:ring-indigo-600`;
+
+                card.innerHTML = `
+                    <span class="text-[9px] sm:text-[10px] font-bold leading-none self-start opacity-75">${el.n}</span>
+                    <span class="text-sm sm:text-base font-black leading-none tracking-tight">${el.s}</span>
+                    <span class="text-[10px] sm:text-[11px] font-bold leading-none truncate w-full">${el.zh}</span>
+                `;
+
+                card.onclick = () => openElementModal(idx);
+
+                if (el.row <= 7) {
+                    card.style.gridRow = el.row;
+                    card.style.gridColumn = el.col;
+                    mainGrid.appendChild(card);
+                } else {
+                    card.style.gridRow = el.row - 8; // row 9 -> 1, row 10 -> 2
+                    card.style.gridColumn = el.col;
+                    fblockGrid.appendChild(card);
+                }
+            });
+        }
+
+        function filterExplorerTable() {
+            const q = document.getElementById('explorer-search').value.trim().toLowerCase();
+            document.querySelectorAll('.element-card').forEach(card => {
+                if (!q || card.dataset.search.includes(q)) {
+                    card.classList.remove('opacity-20', 'scale-95');
+                } else {
+                    card.classList.add('opacity-20', 'scale-95');
+                }
+            });
+        }
+
+        function filterByCategory(catKey) {
+            document.getElementById('explorer-search').value = '';
+            document.querySelectorAll('.element-card').forEach(card => {
+                if (card.dataset.cat === catKey) {
+                    card.classList.remove('opacity-20', 'scale-95');
+                } else {
+                    card.classList.add('opacity-20', 'scale-95');
+                }
+            });
+            showToast(`已篩選顯示：${CATEGORIES[catKey].name}`);
+        }
+
+        function resetExplorerFilter() {
+            document.getElementById('explorer-search').value = '';
+            document.querySelectorAll('.element-card').forEach(card => {
+                card.classList.remove('opacity-20', 'scale-95');
+            });
+        }
+
+        /**
+         * Modal Display with Real Photo + Custom SVG Visual Fallback
+         */
+        let modalPhotoCoverMode = true;
+
+        function togglePhotoFit() {
+            modalPhotoCoverMode = !modalPhotoCoverMode;
+            const imgEl = document.getElementById('modal-img');
+            const toggleBtn = document.getElementById('modal-fit-toggle');
+            if (modalPhotoCoverMode) {
+                imgEl.classList.remove('object-contain', 'p-2');
+                imgEl.classList.add('object-cover');
+                toggleBtn.innerHTML = '<i class="fa-solid fa-compress"></i>';
+                toggleBtn.title = '切換為完整顯示原圖比例';
+            } else {
+                imgEl.classList.remove('object-cover');
+                imgEl.classList.add('object-contain', 'p-2');
+                toggleBtn.innerHTML = '<i class="fa-solid fa-expand"></i>';
+                toggleBtn.title = '切換為滿版裁切顯示';
+            }
+        }
+
+        function openElementModal(index) {
+            currentModalElementIndex = index;
+            const el = ELEMENTS[index];
+            const cat = CATEGORIES[el.c];
+
+            const header = document.getElementById('modal-header-bg');
+            header.className = `p-6 ${cat.bg} ${cat.text} relative flex items-center justify-between border-b ${cat.border}`;
+
+            document.getElementById('modal-atomic-num').textContent = el.n;
+            document.getElementById('modal-symbol').textContent = el.s;
+            document.getElementById('modal-zh-name').textContent = el.zh;
+            document.getElementById('modal-category-badge').textContent = cat.name;
+            document.getElementById('modal-en-name').textContent = `${el.en} • 原子量 ${el.m}`;
+            document.getElementById('modal-period-group').textContent = `第 ${el.p} 週期 • ${el.ga} 族`;
+            document.getElementById('modal-state').textContent = el.state;
+            document.getElementById('modal-uses').textContent = el.uses;
+            document.getElementById('modal-fact').textContent = el.fact;
+
+            // Image handling with clean SVG fallback for synthetic/unphotographed elements
+            const imgEl = document.getElementById('modal-img');
+            const svgFallback = document.getElementById('modal-svg-fallback');
+            const caption = document.getElementById('modal-img-caption');
+            const creditLink = document.getElementById('modal-img-credit');
+            const photoBadge = document.getElementById('modal-photo-badge');
+            const loader = document.getElementById('modal-img-loader');
+            const fitToggle = document.getElementById('modal-fit-toggle');
+
+            const photoData = REAL_ELEMENT_PHOTOS[el.n];
+
+            if (photoData) {
+                imgEl.classList.remove('hidden');
+                svgFallback.classList.add('hidden');
+                loader.classList.remove('hidden');
+                fitToggle.classList.remove('hidden');
+
+                // Reset default cover mode
+                modalPhotoCoverMode = true;
+                imgEl.className = 'w-full h-full object-cover transition-all duration-300';
+                fitToggle.innerHTML = '<i class="fa-solid fa-compress"></i>';
+
+                photoBadge.textContent = '📷 真實元素實拍圖';
+                photoBadge.className = 'absolute top-2.5 left-2.5 z-10 bg-emerald-600/90 backdrop-blur-md text-white text-[11px] font-bold px-2.5 py-1 rounded-full border border-white/20 shadow-sm';
+                caption.textContent = photoData.caption;
+                creditLink.classList.remove('hidden');
+                creditLink.href = `https://commons.wikimedia.org/w/index.php?search=${encodeURIComponent(el.en + ' element')}`;
+
+                imgEl.onload = () => {
+                    loader.classList.add('hidden');
+                };
+                imgEl.onerror = () => {
+                    loader.classList.add('hidden');
+                    renderElementVisualSVG(el, cat, imgEl, svgFallback, caption, photoBadge, creditLink, fitToggle);
+                };
+                imgEl.src = photoData.url;
+            } else {
+                loader.classList.add('hidden');
+                renderElementVisualSVG(el, cat, imgEl, svgFallback, caption, photoBadge, creditLink, fitToggle);
+            }
+
+            // Prev / Next buttons
+            const prevBtn = document.getElementById('modal-prev-btn');
+            const nextBtn = document.getElementById('modal-next-btn');
+            if (index > 0) {
+                prevBtn.disabled = false;
+                prevBtn.classList.remove('opacity-40', 'cursor-not-allowed');
+                document.getElementById('modal-prev-label').textContent = `${ELEMENTS[index - 1].n}. ${ELEMENTS[index - 1].zh}`;
+            } else {
+                prevBtn.disabled = true;
+                prevBtn.classList.add('opacity-40', 'cursor-not-allowed');
+                document.getElementById('modal-prev-label').textContent = '已是第一個';
+            }
+
+            if (index < ELEMENTS.length - 1) {
+                nextBtn.disabled = false;
+                nextBtn.classList.remove('opacity-40', 'cursor-not-allowed');
+                document.getElementById('modal-next-label').textContent = `${ELEMENTS[index + 1].n}. ${ELEMENTS[index + 1].zh}`;
+            } else {
+                nextBtn.disabled = true;
+                nextBtn.classList.add('opacity-40', 'cursor-not-allowed');
+                document.getElementById('modal-next-label').textContent = '已是最後一個';
+            }
+
+            document.getElementById('element-modal').classList.remove('hidden');
+        }
+
+        function renderElementVisualSVG(el, cat, imgEl, svgFallback, caption, photoBadge, creditLink, fitToggle) {
+            imgEl.classList.add('hidden');
+            svgFallback.classList.remove('hidden');
+            if (fitToggle) fitToggle.classList.add('hidden');
+            if (creditLink) creditLink.classList.add('hidden');
+
+            const isSuperheavy = el.n >= 100;
+            if (photoBadge) {
+                photoBadge.textContent = isSuperheavy ? '⚛️ 人造超重元素' : '☢️ 強放射性稀有元素';
+                photoBadge.className = 'absolute top-2.5 left-2.5 z-10 bg-amber-600/90 backdrop-blur-md text-white text-[11px] font-bold px-2.5 py-1 rounded-full border border-white/20 shadow-sm';
+            }
+
+            svgFallback.innerHTML = `
+                <svg viewBox="0 0 200 200" class="w-36 h-36 mb-2">
+                    <defs>
+                        <radialGradient id="atomGlow" cx="50%" cy="50%" r="50%">
+                            <stop offset="0%" stop-color="${cat.hex}" stop-opacity="0.9"/>
+                            <stop offset="100%" stop-color="#0f172a" stop-opacity="0"/>
+                        </radialGradient>
+                    </defs>
+                    <circle cx="100" cy="100" r="85" fill="url(#atomGlow)" opacity="0.35"/>
+                    <ellipse cx="100" cy="100" rx="75" ry="28" fill="none" stroke="${cat.hex}" stroke-width="2" transform="rotate(30 100 100)" opacity="0.7"/>
+                    <ellipse cx="100" cy="100" rx="75" ry="28" fill="none" stroke="${cat.hex}" stroke-width="2" transform="rotate(-30 100 100)" opacity="0.7"/>
+                    <ellipse cx="100" cy="100" rx="75" ry="28" fill="none" stroke="${cat.hex}" stroke-width="2" transform="rotate(90 100 100)" opacity="0.7"/>
+                    <circle cx="100" cy="100" r="30" fill="${cat.hex}" />
+                    <text x="100" y="108" text-anchor="middle" font-size="24" font-weight="900" fill="#0f172a">${el.s}</text>
+                </svg>
+                <div class="text-xs font-bold text-slate-300 px-2">
+                    ${isSuperheavy ? '無巨觀實體樣本（半衰期極短，顯示原子軌域示意）' : `極稀有短半衰期放射性元素 • ${cat.name}`}
+                </div>
+            `;
+            caption.textContent = isSuperheavy ? `${el.zh} (${el.s}) 僅能在粒子加速器中合成數個原子` : `${el.zh} (${el.s}) 放射性元素原子結構示意圖`;
+        }
+
+        function navigateModalElement(delta) {
+            const newIdx = currentModalElementIndex + delta;
+            if (newIdx >= 0 && newIdx < ELEMENTS.length) {
+                openElementModal(newIdx);
+            }
+        }
+
+        function closeElementModal() {
+            document.getElementById('element-modal').classList.add('hidden');
+        }
+
+        function closeModalOnBackdrop(e) {
+            if (e.target.id === 'element-modal') {
+                closeElementModal();
+            }
+        }
+
+        /* =====================================================================
+           PAGE 2: FLASHCARDS LOGIC
+           ===================================================================== */
+        function initFlashcards() {
+            const scopeId = document.getElementById('fc-scope').value;
+            const scope = SCOPES.find(s => s.id === scopeId) || SCOPES[0];
+            fcDeck = ELEMENTS.filter(scope.filter);
+            fcIndex = 0;
+            fcFlipped = false;
+            document.getElementById('fc-card-inner').classList.remove('rotate-y-180');
+            renderFlashcard();
+        }
+
+        function shuffleFlashcards() {
+            for (let i = fcDeck.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [fcDeck[i], fcDeck[j]] = [fcDeck[j], fcDeck[i]];
+            }
+            fcIndex = 0;
+            fcFlipped = false;
+            document.getElementById('fc-card-inner').classList.remove('rotate-y-180');
+            renderFlashcard();
+            showToast('已隨機重新洗牌！', 'success');
+        }
+
+        function toggleFlashcardFrontMode() {
+            fcFrontMode = fcFrontMode === 'symbol' ? 'chinese' : 'symbol';
+            const btn = document.getElementById('fc-mode-btn');
+            btn.querySelector('span').textContent = fcFrontMode === 'symbol' ? '正面：代號' : '正面：中文';
+            fcFlipped = false;
+            document.getElementById('fc-card-inner').classList.remove('rotate-y-180');
+            renderFlashcard();
+        }
+
+        function renderFlashcard() {
+            if (fcDeck.length === 0) return;
+            const el = fcDeck[fcIndex];
+            const cat = CATEGORIES[el.c];
+
+            document.getElementById('fc-counter').textContent = `第 ${fcIndex + 1} / ${fcDeck.length} 張`;
+            document.getElementById('fc-group-badge').textContent = `${el.ga} 族 • 第 ${el.p} 週期`;
+
+            const front = document.getElementById('fc-front');
+            front.className = `absolute inset-0 backface-hidden rounded-3xl p-6 sm:p-8 flex flex-col justify-between border-2 ${cat.bg} ${cat.border} ${cat.text}`;
+
+            document.getElementById('fc-front-num').textContent = el.n;
+            document.getElementById('fc-front-cat').textContent = cat.name;
+
+            if (fcFrontMode === 'symbol') {
+                document.getElementById('fc-front-main').textContent = el.s;
+                document.getElementById('fc-front-sub').textContent = el.en;
+            } else {
+                document.getElementById('fc-front-main').textContent = el.zh;
+                document.getElementById('fc-front-sub').textContent = `原子序 ${el.n}`;
+            }
+
+            // Back Face
+            document.getElementById('fc-back-title').textContent = el.zh;
+            document.getElementById('fc-back-symbol').textContent = `(${el.s} / ${el.en})`;
+            document.getElementById('fc-back-num').textContent = `原子序 ${el.n}`;
+            document.getElementById('fc-back-mass').textContent = `原子量 ${el.m}`;
+            document.getElementById('fc-back-pos').textContent = `第 ${el.p} 週期 • ${el.ga} 族 • ${cat.name}（${el.state}）`;
+            document.getElementById('fc-back-uses').textContent = el.uses;
+        }
+
+        function flipCard() {
+            fcFlipped = !fcFlipped;
+            const inner = document.getElementById('fc-card-inner');
+            if (fcFlipped) {
+                inner.classList.add('rotate-y-180');
+            } else {
+                inner.classList.remove('rotate-y-180');
+            }
+        }
+
+        function prevFlashcard() {
+            fcIndex = (fcIndex - 1 + fcDeck.length) % fcDeck.length;
+            fcFlipped = false;
+            document.getElementById('fc-card-inner').classList.remove('rotate-y-180');
+            renderFlashcard();
+        }
+
+        function nextFlashcard() {
+            fcIndex = (fcIndex + 1) % fcDeck.length;
+            fcFlipped = false;
+            document.getElementById('fc-card-inner').classList.remove('rotate-y-180');
+            renderFlashcard();
+        }
+
+        /* =====================================================================
+           PAGE 3: RANDOM INPUT QUIZ LOGIC
+           ===================================================================== */
+        function startQuiz() {
+            const scopeId = document.getElementById('quiz-scope').value;
+            const scope = SCOPES.find(s => s.id === scopeId) || SCOPES[0];
+            quizPool = ELEMENTS.filter(scope.filter);
+            quizStats = { correct: 0, total: 0, streak: 0 };
+            updateQuizStatsUI();
+            nextQuizQuestion();
+        }
+
+        function nextQuizQuestion() {
+            if (quizPool.length === 0) return;
+            quizWaitingNext = false;
+
+            const mode = document.getElementById('quiz-mode').value;
+            if (mode === 'mixed') {
+                currentQuizDirection = Math.random() < 0.5 ? 'sym2zh' : 'zh2sym';
+            } else {
+                currentQuizDirection = mode;
+            }
+
+            // Pick a random element (avoid immediate repeat if pool > 1)
+            let candidate;
+            do {
+                candidate = quizPool[Math.floor(Math.random() * quizPool.length)];
+            } while (quizPool.length > 1 && currentQuizElement && candidate.n === currentQuizElement.n);
+
+            currentQuizElement = candidate;
+            const cat = CATEGORIES[candidate.c];
+
+            const badge = document.getElementById('quiz-q-badge');
+            const promptEl = document.getElementById('quiz-prompt');
+            const subpromptEl = document.getElementById('quiz-subprompt');
+            const inputEl = document.getElementById('quiz-input');
+            const submitBtn = document.getElementById('quiz-submit-btn');
+            const feedbackEl = document.getElementById('quiz-feedback');
+
+            document.getElementById('quiz-atomic-hint').textContent = `原子序：${candidate.n}`;
+            subpromptEl.textContent = `${candidate.ga} 族 • ${cat.name}`;
+
+            if (currentQuizDirection === 'sym2zh') {
+                badge.textContent = '題目類型：看代號 ➔ 輸入中文名稱';
+                promptEl.textContent = candidate.s;
+                inputEl.placeholder = '請輸入繁體中文名稱（例如：氫）';
+            } else {
+                badge.textContent = '題目類型：看中文 ➔ 輸入元素代號';
+                promptEl.textContent = candidate.zh;
+                inputEl.placeholder = '請輸入英文元素代號（例如：H 或 He）';
+            }
+
+            inputEl.value = '';
+            inputEl.disabled = false;
+            inputEl.className = 'w-full text-center text-xl sm:text-2xl font-bold py-3.5 px-4 bg-slate-50 border-2 border-slate-300 rounded-2xl focus:outline-none focus:border-indigo-600 focus:bg-white transition';
+            submitBtn.textContent = '送出答案 (Enter)';
+            submitBtn.className = 'flex-grow py-3.5 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-2xl shadow-md transition text-base';
+            submitBtn.onclick = submitQuizAnswer;
+
+            feedbackEl.classList.add('hidden');
+            inputEl.focus();
+        }
+
+        function normalizeChinese(str) {
+            // Normalize common Traditional/Simplified variant characters just in case
+            return str.trim()
+                .replace(/氢/g, '氫').replace(/氦/g, '氦').replace(/锂/g, '鋰').replace(/铍/g, '鈹')
+                .replace(/碳/g, '碳').replace(/氮/g, '氮').replace(/氧/g, '氧').replace(/氟/g, '氟')
+                .replace(/氖/g, '氖').replace(/钠/g, '鈉').replace(/镁/g, '鎂').replace(/铝/g, '鋁')
+                .replace(/硅/g, '矽').replace(/磷/g, '磷').replace(/硫/g, '硫').replace(/氯/g, '氯')
+                .replace(/氩/g, '氬').replace(/钾/g, '鉀').replace(/钙/g, '鈣').replace(/铁/g, '鐵')
+                .replace(/铜/g, '銅').replace(/锌/g, '鋅').replace(/银/g, '銀').replace(/金/g, '金')
+                .replace(/汞/g, '汞').replace(/铅/g, '鉛').replace(/碘/g, '碘').replace(/溴/g, '溴');
+        }
+
+        function submitQuizAnswer() {
+            const inputEl = document.getElementById('quiz-input');
+            const rawAns = inputEl.value.trim();
+            if (!rawAns) {
+                showToast('請先輸入答案再送出！', 'warning');
+                inputEl.focus();
+                return;
+            }
+
+            const el = currentQuizElement;
+            let isCorrect = false;
+
+            if (currentQuizDirection === 'sym2zh') {
+                isCorrect = normalizeChinese(rawAns) === el.zh;
+            } else {
+                isCorrect = rawAns.toLowerCase() === el.s.toLowerCase();
+            }
+
+            quizStats.total++;
+            const feedbackEl = document.getElementById('quiz-feedback');
+            feedbackEl.classList.remove('hidden');
+
+            if (isCorrect) {
+                quizStats.correct++;
+                quizStats.streak++;
+                inputEl.className = 'w-full text-center text-xl sm:text-2xl font-bold py-3.5 px-4 bg-emerald-50 border-2 border-emerald-500 text-emerald-800 rounded-2xl transition';
+                feedbackEl.className = 'rounded-2xl p-4 text-left bg-emerald-50 border border-emerald-200 text-emerald-900';
+                feedbackEl.innerHTML = `
+                    <div class="font-black text-base flex items-center gap-2 text-emerald-700">
+                        <i class="fa-solid fa-circle-check"></i> 太棒了，答對了！
+                    </div>
+                    <p class="text-sm mt-1"><strong>${el.n}. ${el.zh} (${el.s})</strong> — ${el.uses}</p>
+                `;
+            } else {
+                quizStats.streak = 0;
+                quizMistakes.set(el.n, el);
+                renderQuizMistakes();
+
+                inputEl.className = 'w-full text-center text-xl sm:text-2xl font-bold py-3.5 px-4 bg-rose-50 border-2 border-rose-500 text-rose-800 rounded-2xl transition';
+                feedbackEl.className = 'rounded-2xl p-4 text-left bg-rose-50 border border-rose-200 text-rose-900';
+                const correctAnsText = currentQuizDirection === 'sym2zh' ? el.zh : el.s;
+                feedbackEl.innerHTML = `
+                    <div class="font-black text-base flex items-center gap-2 text-rose-700">
+                        <i class="fa-solid fa-circle-xmark"></i> 答錯囉！正確答案是：<span class="underline text-lg">${correctAnsText}</span>
+                    </div>
+                    <p class="text-sm mt-1"><strong>${el.n}. ${el.zh} (${el.s})</strong> — ${el.uses}</p>
+                `;
+            }
+
+            updateQuizStatsUI();
+
+            // Switch button to "Next Question"
+            quizWaitingNext = true;
+            const submitBtn = document.getElementById('quiz-submit-btn');
+            submitBtn.textContent = '下一題 (Enter) ➔';
+            submitBtn.className = 'flex-grow py-3.5 bg-slate-800 hover:bg-slate-900 text-white font-bold rounded-2xl shadow-md transition text-base';
+            submitBtn.onclick = nextQuizQuestion;
+        }
+
+        function skipQuizQuestion() {
+            const el = currentQuizElement;
+            quizStats.total++;
+            quizStats.streak = 0;
+            quizMistakes.set(el.n, el);
+            renderQuizMistakes();
+            updateQuizStatsUI();
+
+            const feedbackEl = document.getElementById('quiz-feedback');
+            feedbackEl.classList.remove('hidden');
+            feedbackEl.className = 'rounded-2xl p-4 text-left bg-amber-50 border border-amber-200 text-amber-900';
+            feedbackEl.innerHTML = `
+                <div class="font-bold text-sm text-amber-800">已跳過本題，答案為：<strong>${el.zh} (${el.s})</strong></div>
+                <p class="text-xs mt-1">${el.uses}</p>
+            `;
+
+            quizWaitingNext = true;
+            const submitBtn = document.getElementById('quiz-submit-btn');
+            submitBtn.textContent = '下一題 (Enter) ➔';
+            submitBtn.onclick = nextQuizQuestion;
+        }
+
+        function updateQuizStatsUI() {
+            document.getElementById('quiz-score').textContent = `${quizStats.correct} / ${quizStats.total}`;
+            document.getElementById('quiz-streak').textContent = `${quizStats.streak} 🔥`;
+            const acc = quizStats.total === 0 ? 0 : Math.round((quizStats.correct / quizStats.total) * 100);
+            document.getElementById('quiz-accuracy').textContent = `${acc}%`;
+        }
+
+        function renderQuizMistakes() {
+            const box = document.getElementById('quiz-mistakes-box');
+            const list = document.getElementById('quiz-mistakes-list');
+            if (quizMistakes.size === 0) {
+                box.classList.add('hidden');
+                return;
+            }
+            box.classList.remove('hidden');
+            list.innerHTML = '';
+            quizMistakes.forEach(el => {
+                const tag = document.createElement('span');
+                tag.className = 'px-3 py-1 bg-white border border-rose-200 rounded-xl text-xs font-bold text-rose-800 shadow-2xs';
+                tag.textContent = `${el.n}. ${el.zh} (${el.s})`;
+                list.appendChild(tag);
+            });
+        }
+
+        function clearQuizMistakes() {
+            quizMistakes.clear();
+            renderQuizMistakes();
+        }
+
+        /* =====================================================================
+           PAGE 4: FILL-IN-THE-BLANK PERIODIC TABLE LOGIC
+           ===================================================================== */
+        function initFillTable() {
+            const scopeId = document.getElementById('fill-scope').value;
+            const fillType = document.getElementById('fill-type').value; // 'symbol' or 'chinese'
+            const scope = SCOPES.find(s => s.id === scopeId) || SCOPES[0];
+
+            fillTargetElements = new Set(ELEMENTS.filter(scope.filter).map(e => e.n));
+
+            const mainGrid = document.getElementById('fill-main-grid');
+            const fblockGrid = document.getElementById('fill-fblock-grid');
+            mainGrid.innerHTML = '';
+            fblockGrid.innerHTML = '';
+
+            // Add Lanthanide / Actinide markers
+            const laMarker = document.createElement('div');
+            laMarker.style.gridRow = 6;
+            laMarker.style.gridColumn = 3;
+            laMarker.className = 'rounded-lg bg-pink-100/80 border border-pink-300 text-pink-900 flex flex-col items-center justify-center text-[10px] font-bold p-1 text-center';
+            laMarker.innerHTML = '<span>57-71</span><span>鑭系</span>';
+            mainGrid.appendChild(laMarker);
+
+            const acMarker = document.createElement('div');
+            acMarker.style.gridRow = 7;
+            acMarker.style.gridColumn = 3;
+            acMarker.className = 'rounded-lg bg-fuchsia-100/80 border border-fuchsia-300 text-fuchsia-900 flex flex-col items-center justify-center text-[10px] font-bold p-1 text-center';
+            acMarker.innerHTML = '<span>89-103</span><span>錒系</span>';
+            mainGrid.appendChild(acMarker);
+
+            const fLaLabel = document.createElement('div');
+            fLaLabel.style.gridRow = 1;
+            fLaLabel.style.gridColumn = '1 / span 2';
+            fLaLabel.className = 'flex items-center justify-end pr-2 text-xs font-bold text-pink-700';
+            fLaLabel.textContent = '鑭系元素 ➔';
+            fblockGrid.appendChild(fLaLabel);
+
+            const fAcLabel = document.createElement('div');
+            fAcLabel.style.gridRow = 2;
+            fAcLabel.style.gridColumn = '1 / span 2';
+            fAcLabel.className = 'flex items-center justify-end pr-2 text-xs font-bold text-fuchsia-700';
+            fAcLabel.textContent = '錒系元素 ➔';
+            fblockGrid.appendChild(fAcLabel);
+
+            ELEMENTS.forEach(el => {
+                const cat = CATEGORIES[el.c];
+                const isBlank = fillTargetElements.has(el.n);
+                const cell = document.createElement('div');
+
+                if (isBlank) {
+                    // Blank fillable input cell
+                    cell.className = 'aspect-[1/1.12] rounded-lg border-2 border-indigo-400 bg-white p-1 flex flex-col justify-between items-center shadow-xs transition-all';
+                    cell.id = `fill-cell-${el.n}`;
+
+                    const hintSub = fillType === 'symbol' ? el.zh : el.s;
+                    const expectedAns = fillType === 'symbol' ? el.s : el.zh;
+
+                    cell.innerHTML = `
+                        <div class="w-full flex justify-between items-center text-[9px] font-bold text-slate-400 leading-none">
+                            <span>${el.n}</span>
+                            <span class="text-indigo-600 truncate max-w-[30px]">${hintSub}</span>
+                        </div>
+                        <input type="text"
+                               id="fill-input-${el.n}"
+                               data-num="${el.n}"
+                               data-expected="${expectedAns}"
+                               data-type="${fillType}"
+                               autocomplete="off"
+                               placeholder="?"
+                               class="w-full text-center text-xs sm:text-sm font-black text-slate-800 bg-indigo-50/60 rounded border border-indigo-200 focus:outline-none focus:bg-white focus:border-indigo-600 py-0.5">
+                    `;
+
+                    const input = cell.querySelector('input');
+                    input.addEventListener('input', () => validateFillCell(el.n, false));
+                    input.addEventListener('keydown', (e) => {
+                        if (e.key === 'Enter') {
+                            validateFillCell(el.n, true);
+                            focusNextFillInput(el.n);
+                        }
+                    });
+                } else {
+                    // Pre-filled reference cell
+                    cell.className = `aspect-[1/1.12] rounded-lg border ${cat.bg} ${cat.border} ${cat.text} opacity-65 p-1 flex flex-col justify-between items-center text-center select-none`;
+                    cell.innerHTML = `
+                        <span class="text-[9px] font-bold leading-none self-start opacity-75">${el.n}</span>
+                        <span class="text-xs sm:text-sm font-black leading-none">${el.s}</span>
+                        <span class="text-[9px] sm:text-[10px] font-bold leading-none truncate w-full">${el.zh}</span>
+                    `;
+                }
+
+                if (el.row <= 7) {
+                    cell.style.gridRow = el.row;
+                    cell.style.gridColumn = el.col;
+                    mainGrid.appendChild(cell);
+                } else {
+                    cell.style.gridRow = el.row - 8;
+                    cell.style.gridColumn = el.col;
+                    fblockGrid.appendChild(cell);
+                }
+            });
+
+            updateFillProgress();
+        }
+
+        function validateFillCell(atomicNum, showErrorImmediately = false) {
+            const input = document.getElementById(`fill-input-${atomicNum}`);
+            const cell = document.getElementById(`fill-cell-${atomicNum}`);
+            if (!input || !cell) return false;
+
+            const val = input.value.trim();
+            const expected = input.dataset.expected;
+            const type = input.dataset.type;
+
+            let isCorrect = false;
+            if (type === 'symbol') {
+                isCorrect = val.toLowerCase() === expected.toLowerCase();
+            } else {
+                isCorrect = normalizeChinese(val) === expected;
+            }
+
+            if (isCorrect) {
+                // Auto-format symbol capitalization (e.g. 'he' -> 'He')
+                input.value = expected;
+                input.dataset.solved = 'true';
+                cell.className = 'aspect-[1/1.12] rounded-lg border-2 border-emerald-500 bg-emerald-50 p-1 flex flex-col justify-between items-center shadow-xs transition-all';
+                input.className = 'w-full text-center text-xs sm:text-sm font-black text-emerald-700 bg-transparent focus:outline-none py-0.5';
+            } else {
+                input.dataset.solved = 'false';
+                if (showErrorImmediately && val !== '') {
+                    cell.className = 'aspect-[1/1.12] rounded-lg border-2 border-rose-500 bg-rose-50 p-1 flex flex-col justify-between items-center shadow-xs transition-all';
+                    input.className = 'w-full text-center text-xs sm:text-sm font-black text-rose-700 bg-white rounded border border-rose-300 focus:outline-none py-0.5';
+                } else {
+                    cell.className = 'aspect-[1/1.12] rounded-lg border-2 border-indigo-400 bg-white p-1 flex flex-col justify-between items-center shadow-xs transition-all';
+                    input.className = 'w-full text-center text-xs sm:text-sm font-black text-slate-800 bg-indigo-50/60 rounded border border-indigo-200 focus:outline-none focus:bg-white focus:border-indigo-600 py-0.5';
+                }
+            }
+
+            updateFillProgress();
+            return isCorrect;
+        }
+
+        function focusNextFillInput(currentNum) {
+            const sortedTargets = Array.from(fillTargetElements).sort((a, b) => a - b);
+            const idx = sortedTargets.indexOf(currentNum);
+            for (let i = idx + 1; i < sortedTargets.length; i++) {
+                const nextInp = document.getElementById(`fill-input-${sortedTargets[i]}`);
+                if (nextInp && nextInp.dataset.solved !== 'true') {
+                    nextInp.focus();
+                    return;
+                }
+            }
+        }
+
+        function checkAllFillAnswers() {
+            let correctCount = 0;
+            fillTargetElements.forEach(num => {
+                if (validateFillCell(num, true)) {
+                    correctCount++;
+                }
+            });
+
+            if (correctCount === fillTargetElements.size) {
+                showToast(`🎉 恭喜全部答對！完成度 100%！`, 'success');
+            } else {
+                showToast(`目前答對 ${correctCount} / ${fillTargetElements.size} 格，紅色框為尚未正確的格子！`, 'warning');
+            }
+        }
+
+        function giveFillHint() {
+            const unsolved = Array.from(fillTargetElements).filter(num => {
+                const inp = document.getElementById(`fill-input-${num}`);
+                return inp && inp.dataset.solved !== 'true';
+            });
+
+            if (unsolved.length === 0) {
+                showToast('所有空格都已經完成囉！', 'success');
+                return;
+            }
+
+            const randomNum = unsolved[Math.floor(Math.random() * unsolved.length)];
+            const inp = document.getElementById(`fill-input-${randomNum}`);
+            inp.value = inp.dataset.expected;
+            validateFillCell(randomNum, false);
+            const el = ELEMENTS.find(e => e.n === randomNum);
+            showToast(`已為你提示：原子序 ${el.n} 是 ${el.zh} (${el.s})`, 'info');
+        }
+
+        function updateFillProgress() {
+            const total = fillTargetElements.size;
+            let solved = 0;
+            fillTargetElements.forEach(num => {
+                const inp = document.getElementById(`fill-input-${num}`);
+                if (inp && inp.dataset.solved === 'true') solved++;
+            });
+
+            const pct = total === 0 ? 0 : Math.round((solved / total) * 100);
+            document.getElementById('fill-progress-text').textContent = `${solved} / ${total} (${pct}%)`;
+            document.getElementById('fill-progress-bar').style.width = `${pct}%`;
+        }
+    </script>
+</body>
+</html>
